@@ -1,0 +1,372 @@
+/// Needle India FY 2025-26 monthly ITC input, output, and closing balances (Busy vs GSTR-3B). Grain: one row per month. Closing balances are non-additive across months.
+table NI_GSTReconMonthly
+	lineageTag: 3e698890-1f49-49ee-9ece-d2b2eef66121
+
+	column Month
+		dataType: dateTime
+		formatString: mmm yyyy
+		lineageTag: 9b9f97e0-9ad6-48ee-9d77-68aa8e66d3db
+		summarizeBy: none
+		sourceColumn: Month
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Input Busy IGST'
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: 3ab755a5-98eb-4b6c-932b-eec0a234a9d0
+		summarizeBy: sum
+		sourceColumn: Input Busy IGST
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column 'Input Busy CGST'
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: 31b6c43f-339d-4173-82d6-c7762a82aec3
+		summarizeBy: sum
+		sourceColumn: Input Busy CGST
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column 'Input Busy SGST'
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: 405a1f49-3ba4-4ef4-a65f-f8b9f130325a
+		summarizeBy: sum
+		sourceColumn: Input Busy SGST
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column 'Input Busy RCM IGST'
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: 6bf2a35a-22ea-40e4-9628-66b23d8d394e
+		summarizeBy: sum
+		sourceColumn: Input Busy RCM IGST
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column 'Input Busy RCM CGST'
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: 4f6b6fb3-a800-46e4-89bf-b872a8733e9e
+		summarizeBy: sum
+		sourceColumn: Input Busy RCM CGST
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column 'Input Busy RCM SGST'
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: bc299f03-9386-4a22-801a-da285e5afb65
+		summarizeBy: sum
+		sourceColumn: Input Busy RCM SGST
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column 'Input Busy Total'
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: 24d3e30a-396d-4632-8c40-a093b4c5436a
+		summarizeBy: sum
+		sourceColumn: Input Busy Total
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column 'Input 3B Import'
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: 91bf0fa7-779a-48b8-9884-d2ba607d362a
+		summarizeBy: sum
+		sourceColumn: Input 3B Import
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column 'Input 3B IGST'
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: 42b79a1d-c9bc-4739-b5ee-3f0c6dc3d80a
+		summarizeBy: sum
+		sourceColumn: Input 3B IGST
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column 'Input 3B CGST'
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: 74ff1b3d-ef0a-47f1-bf21-941d9c964eb4
+		summarizeBy: sum
+		sourceColumn: Input 3B CGST
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column 'Input 3B SGST'
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: 34b73659-b2d7-433c-a159-e2a52a4136c0
+		summarizeBy: sum
+		sourceColumn: Input 3B SGST
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column 'Input 3B RCM IGST'
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: af88642a-df4e-4b98-b86e-06a25535f53f
+		summarizeBy: sum
+		sourceColumn: Input 3B RCM IGST
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column 'Input 3B RCM CGST'
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: 6d733264-1ff1-4753-a19c-ce10ed357fdc
+		summarizeBy: sum
+		sourceColumn: Input 3B RCM CGST
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column 'Input 3B RCM SGST'
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: 7badbbf8-beeb-4dde-9410-23bd9882a4f9
+		summarizeBy: sum
+		sourceColumn: Input 3B RCM SGST
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column 'Input 3B Total'
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: d1add0d4-329e-4df9-9281-beb0eda25eaf
+		summarizeBy: sum
+		sourceColumn: Input 3B Total
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column 'Closing Balance Books'
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: 5d48babd-6f43-4271-af68-06ace4e688b3
+		summarizeBy: sum
+		sourceColumn: Closing Balance Books
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column 'Closing Gap'
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: 644a6906-970f-4e16-86a1-412e232f5651
+		summarizeBy: sum
+		sourceColumn: Closing Gap
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column 'Output Busy IGST'
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: 047684a9-bc0f-4a48-a8bd-f59445ca89f3
+		summarizeBy: sum
+		sourceColumn: Output Busy IGST
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column 'Output Busy CGST'
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: 551f67b9-2447-44bf-b78b-edb3deba94d5
+		summarizeBy: sum
+		sourceColumn: Output Busy CGST
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column 'Output Busy SGST'
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: 8ce34432-6d5b-493b-a4a8-b8e22b274b2b
+		summarizeBy: sum
+		sourceColumn: Output Busy SGST
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column 'Output Busy RCM IGST'
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: e1f18f6a-a5f5-4bc2-8329-87fd51a13a6f
+		summarizeBy: sum
+		sourceColumn: Output Busy RCM IGST
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column 'Output Busy RCM CGST'
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: 237dc5b1-80c0-468d-a285-d1efb873f281
+		summarizeBy: sum
+		sourceColumn: Output Busy RCM CGST
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column 'Output Busy RCM SGST'
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: ac56e91e-01a6-4f30-9671-6df65621f112
+		summarizeBy: sum
+		sourceColumn: Output Busy RCM SGST
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column 'Output Busy Total'
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: ab7b5aaa-cb35-459a-ba37-e4b7fa6e953d
+		summarizeBy: sum
+		sourceColumn: Output Busy Total
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column 'Output 3B IGST'
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: 558019c8-9199-4c82-9b12-72d200ae4cb9
+		summarizeBy: sum
+		sourceColumn: Output 3B IGST
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column 'Output 3B CGST'
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: 2859aa82-1f2a-4b45-b2c8-70bd8b01506c
+		summarizeBy: sum
+		sourceColumn: Output 3B CGST
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column 'Output 3B SGST'
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: 28d63535-b4c7-4e47-82b4-129e78186d77
+		summarizeBy: sum
+		sourceColumn: Output 3B SGST
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column 'Output 3B RCM IGST'
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: 12ce0e7b-b620-48f2-9c16-8518219b05e4
+		summarizeBy: sum
+		sourceColumn: Output 3B RCM IGST
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column 'Output 3B RCM CGST'
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: e5c891f9-237e-4b47-9752-8ea4d00e0dd9
+		summarizeBy: sum
+		sourceColumn: Output 3B RCM CGST
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column 'Output 3B RCM SGST'
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: 8d64942d-2441-4d0c-8be1-a194e00ca8a6
+		summarizeBy: sum
+		sourceColumn: Output 3B RCM SGST
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column 'Output 3B Total'
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: 4e0cfb86-6d4c-4845-b283-a3486ba1acbf
+		summarizeBy: sum
+		sourceColumn: Output 3B Total
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column 'Closing Balance GSTR-3B'
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: cbd72607-8698-4130-8765-2a155fc0e248
+		summarizeBy: sum
+		sourceColumn: Closing Balance GSTR-3B
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	partition NI_GSTReconMonthly = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents(Text.TrimEnd(pSourceFolder, "\") & "\(Needle India) GST-R9 Working Sheet - Copy.xlsx"), null, true),
+				    Sheet = Source{[Item="GST Reconciliation Sheet",Kind="Sheet"]}[Data],
+				    Indexed = Table.AddIndexColumn(Sheet, "Idx", 0, 1, Int64.Type),
+				    OpIdx = List.First(Table.SelectRows(Indexed, each Text.Trim(Text.From([Column1] ?? "")) = "Op. Bal.")[Idx]),
+				    IsDateRow = (v) => v <> null and (Value.Is(v, type date) or Value.Is(v, type datetime) or Value.Is(v, type number)),
+				    InRows = Table.SelectRows(Indexed, each [Idx] < OpIdx and IsDateRow([Column1])),
+				    InSel = Table.SelectColumns(InRows, {"Column1","Column2","Column3","Column4","Column5","Column6","Column7","Column8","Column11","Column12","Column13","Column14","Column15","Column16","Column17","Column18"}),
+				    InRen = Table.RenameColumns(InSel, {
+				        {"Column1","Month"},
+				        {"Column2","Input Busy IGST"},{"Column3","Input Busy CGST"},{"Column4","Input Busy SGST"},
+				        {"Column5","Input Busy RCM IGST"},{"Column6","Input Busy RCM CGST"},{"Column7","Input Busy RCM SGST"},
+				        {"Column8","Input Busy Total"},
+				        {"Column11","Input 3B Import"},{"Column12","Input 3B IGST"},{"Column13","Input 3B CGST"},{"Column14","Input 3B SGST"},
+				        {"Column15","Input 3B RCM IGST"},{"Column16","Input 3B RCM CGST"},{"Column17","Input 3B RCM SGST"},
+				        {"Column18","Input 3B Total"}
+				    }),
+				    InTyped = Table.TransformColumnTypes(InRen, {{"Month", type date}}),
+				    OutRows = Table.SelectRows(Indexed, each [Idx] > OpIdx and IsDateRow([Column1])),
+				    OutSel = Table.SelectColumns(OutRows, {"Column1","Column2","Column3","Column4","Column5","Column6","Column7","Column8","Column9","Column11","Column12","Column13","Column14","Column15","Column16","Column17","Column18"}),
+				    OutRen = Table.RenameColumns(OutSel, {
+				        {"Column1","OutMonth"},
+				        {"Column2","Output Busy IGST"},{"Column3","Output Busy CGST"},{"Column4","Output Busy SGST"},
+				        {"Column5","Output Busy RCM IGST"},{"Column6","Output Busy RCM CGST"},{"Column7","Output Busy RCM SGST"},
+				        {"Column8","Output Busy Total"},{"Column9","Closing Balance Books"},
+				        {"Column11","Output 3B IGST"},{"Column12","Output 3B CGST"},{"Column13","Output 3B SGST"},
+				        {"Column14","Output 3B RCM IGST"},{"Column15","Output 3B RCM CGST"},{"Column16","Output 3B RCM SGST"},
+				        {"Column17","Output 3B Total"},{"Column18","Closing Balance GSTR-3B"}
+				    }),
+				    OutTyped = Table.TransformColumnTypes(OutRen, {{"OutMonth", type date}}),
+				    Joined = Table.Join(InTyped, "Month", OutTyped, "OutMonth", JoinKind.Inner),
+				    DroppedRight = Table.RemoveColumns(Joined, {"OutMonth"}),
+				    WithGap = Table.AddColumn(DroppedRight, "Closing Gap", each Number.Round(Number.From([#"Closing Balance Books"]) - Number.From([#"Closing Balance GSTR-3B"]), 2), Currency.Type),
+				    MoneyCols = List.RemoveItems(Table.ColumnNames(WithGap), {"Month"}),
+				    FinalTyped = Table.TransformColumnTypes(WithGap, List.Transform(MoneyCols, each {_, Currency.Type}))
+				in
+				    FinalTyped
+

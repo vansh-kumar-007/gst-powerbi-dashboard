@@ -1,0 +1,69 @@
+/// Needle India FY 2025-26 supply-type and tax-slab summary from Sales Reconciliation Table 2. Grain: one supply-type/slab row.
+table NI_SalesSlabMix
+	lineageTag: a722f7b1-bd4f-4c0a-9eba-52330d42e2de
+
+	column 'F.Year'
+		dataType: string
+		lineageTag: f15d60f6-c160-40f7-b7f2-e605befe1b37
+		summarizeBy: none
+		sourceColumn: F.Year
+
+	column Description
+		dataType: string
+		lineageTag: 7a637537-edde-4327-ad7c-f85dbf0e5c04
+		summarizeBy: none
+		sourceColumn: Description
+
+	column 'Taxable Amt'
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: b8795cf4-7037-475e-b1cd-f43923c0a58a
+		summarizeBy: sum
+		sourceColumn: Taxable Amt
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column 'IGST Amt'
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: d899b136-36b9-4354-b9f5-17ea8b3ed9db
+		summarizeBy: sum
+		sourceColumn: IGST Amt
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column 'CGST Amt'
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: d61d8e90-d96f-4473-adc4-4bae636d8645
+		summarizeBy: sum
+		sourceColumn: CGST Amt
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column 'SGST Amt'
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: 5f07b8e4-ee65-430a-b0d9-b3d887ae09ea
+		summarizeBy: sum
+		sourceColumn: SGST Amt
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	partition NI_SalesSlabMix = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents(Text.TrimEnd(pSourceFolder, "\") & "\(Needle India) GST-R9 Working Sheet - Copy.xlsx"), null, true),
+				    Sheet = Source{[Item="Sales Reconciliation",Kind="Sheet"]}[Data],
+				    Indexed = Table.AddIndexColumn(Sheet, "Idx", 0, 1, Int64.Type),
+				    HeaderIdx = List.Last(Table.SelectRows(Indexed, each [Column2] = "Description")[Idx]),
+				    AfterHdr = Table.SelectRows(Indexed, each [Idx] > HeaderIdx and [Column2] <> null and [Column2] <> "" and [Column2] <> "Total"),
+				    Renamed = Table.RenameColumns(AfterHdr, {{"Column1", "F.Year"}, {"Column2", "Description"}, {"Column3", "Taxable Amt"}, {"Column4", "IGST Amt"}, {"Column5", "CGST Amt"}, {"Column6", "SGST Amt"}}),
+				    FilledFY = Table.FillDown(Renamed, {"F.Year"}),
+				    ReplaceBlankTax = Table.ReplaceValue(FilledFY, null, 0, Replacer.ReplaceValue, {"IGST Amt", "CGST Amt", "SGST Amt"}),
+				    Kept = Table.SelectColumns(ReplaceBlankTax, {"F.Year", "Description", "Taxable Amt", "IGST Amt", "CGST Amt", "SGST Amt"}),
+				    Typed = Table.TransformColumnTypes(Kept, {{"F.Year", type text}, {"Description", type text}, {"Taxable Amt", Currency.Type}, {"IGST Amt", Currency.Type}, {"CGST Amt", Currency.Type}, {"SGST Amt", Currency.Type}})
+				in
+				    Typed
+

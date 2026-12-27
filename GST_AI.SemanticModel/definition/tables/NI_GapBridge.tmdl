@@ -1,0 +1,41 @@
+/// Ordered step table for Needle India ITC closing gap waterfall bridge (Output diff reduces gap by 1.69).
+table NI_GapBridge
+	lineageTag: 5d88353e-2eab-429f-b241-387ac2a8376d
+
+	column Step
+		dataType: string
+		lineageTag: 49ec4eaf-951b-4052-8eac-83d7486caf1f
+		summarizeBy: none
+		sourceColumn: [Step]
+		sortByColumn: StepOrder
+
+	column StepOrder
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 54b6461d-2afb-402b-bc6a-f84108b4657b
+		summarizeBy: none
+		sourceColumn: [StepOrder]
+
+	column StepType
+		dataType: string
+		isHidden
+		lineageTag: 53fc4fac-900d-4ef4-8195-253517664c1e
+		summarizeBy: none
+		sourceColumn: [StepType]
+
+	partition NI_GapBridge = calculated
+		mode: import
+		source =
+				DATATABLE (
+				    "Step", STRING,
+				    "StepOrder", INTEGER,
+				    "StepType", STRING,
+				    {
+				        { "Opening Bal Diff", 1, "Delta" },
+				        { "Input Diff (Busy - 3B)", 2, "Delta" },
+				        { "Output Diff (3B - Busy)", 3, "Delta" },
+				        { "Closing ITC Gap", 4, "Total" }
+				    }
+				)
+

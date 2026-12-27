@@ -1,0 +1,109 @@
+/// Needle India FY 2025-26 sales register. Grain: one row per document/tax-rate line (68 rows, 66 distinct Doc. No.).
+table NI_SalesRegister
+	lineageTag: 0923c214-0a3f-41ad-8b52-20daedad2b1b
+
+	column Party
+		dataType: string
+		lineageTag: 12e11836-c8f9-42ac-be26-a032649c8339
+		summarizeBy: none
+		sourceColumn: Party
+
+	column 'Doc. No.'
+		dataType: string
+		lineageTag: 48fcc98d-7f33-46aa-a230-a3ba94c0da28
+		summarizeBy: none
+		sourceColumn: Doc. No.
+
+	column 'Doc. Date'
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: ca3fe930-18ab-47aa-a659-b47f580f07dc
+		summarizeBy: none
+		sourceColumn: Doc. Date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Month
+		dataType: dateTime
+		formatString: mmm yy
+		lineageTag: 5efd4fbb-c251-4e97-abe0-04e71393580e
+		summarizeBy: none
+		sourceColumn: Month
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Derived from Doc. No. prefix: Credit Note, Debit Note, or Invoice.
+	column DocType
+		dataType: string
+		lineageTag: fea5265c-cec8-41e0-a962-6a8974776be5
+		summarizeBy: none
+		sourceColumn: DocType
+
+	column 'Invoice Value'
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: 5fa1525e-78a7-4df3-9629-05652cf871e1
+		summarizeBy: sum
+		sourceColumn: Invoice Value
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column 'Taxable Value'
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: 01a31101-0b0e-4dca-b7c1-9383c3831ac6
+		summarizeBy: sum
+		sourceColumn: Taxable Value
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column 'Tax Rates'
+		dataType: double
+		formatString: 0.00%
+		lineageTag: 49db6834-bcd8-41d7-9bbf-43b08f6c532e
+		summarizeBy: none
+		sourceColumn: Tax Rates
+
+	column IGST
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: ae8bd748-8ab5-4f00-8bb2-d98503a37aa9
+		summarizeBy: sum
+		sourceColumn: IGST
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column CGST
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: 4de5814c-6fe1-485d-b265-59bfcdb77490
+		summarizeBy: sum
+		sourceColumn: CGST
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column SGST
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: e7576106-b1aa-4697-ba8e-dd59843517f1
+		summarizeBy: sum
+		sourceColumn: SGST
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	partition NI_SalesRegister = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents(Text.TrimEnd(pSourceFolder, "\") & "\(Needle India) GST-R9 Working Sheet - Copy.xlsx"), null, true),
+				    Sheet = Source{[Item="Sales Register",Kind="Sheet"]}[Data],
+				    Promoted = Table.PromoteHeaders(Sheet, [PromoteAllScalars=true]),
+				    Filtered = Table.SelectRows(Promoted, each [Party] <> null and Text.Trim(Text.From([Party])) <> ""),
+				    TypedDate = Table.TransformColumnTypes(Filtered, {{"Doc. Date", type date}}, "en-IN"),
+				    TypedCols = Table.TransformColumnTypes(TypedDate, {{"Party", type text}, {"Doc. No.", type text}, {"Invoice Value", Currency.Type}, {"Taxable Value", Currency.Type}, {"IGST", Currency.Type}, {"CGST", Currency.Type}, {"SGST", Currency.Type}, {"Tax Rates", type number}}),
+				    AddedMonth = Table.AddColumn(TypedCols, "Month", each Date.StartOfMonth([#"Doc. Date"]), type date),
+				    AddedDocType = Table.AddColumn(AddedMonth, "DocType", each if Text.StartsWith([#"Doc. No."], "CN/") then "Credit Note" else if Text.StartsWith([#"Doc. No."], "DN/") then "Debit Note" else "Invoice", type text),
+				    Selected = Table.SelectColumns(AddedDocType, {"Party", "Doc. No.", "Doc. Date", "Month", "DocType", "Invoice Value", "Taxable Value", "Tax Rates", "IGST", "CGST", "SGST"})
+				in
+				    Selected
+

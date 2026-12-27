@@ -1,0 +1,78 @@
+/// Needle India FY 2025-26 Sales Reconciliation Table 1 (Books vs GSTR-1 vs GSTR-3B). Grain: one summary row.
+table NI_SalesReconSummary
+	lineageTag: bdccdd95-1ca2-4c92-af01-73079789a5a1
+
+	column 'F.Year'
+		dataType: string
+		lineageTag: 8861146c-c8df-4bc4-b407-24601e37a75b
+		summarizeBy: none
+		sourceColumn: F.Year
+
+	column Description
+		dataType: string
+		lineageTag: 587a32f5-4280-4618-905d-25154b5d2dbb
+		summarizeBy: none
+		sourceColumn: Description
+		sortByColumn: SortOrder
+
+	column SortOrder
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: d80fff68-a746-46cb-85ba-606ace9d2a4e
+		summarizeBy: none
+		sourceColumn: SortOrder
+
+	column 'Taxable Amt'
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: ba894248-3db8-40be-8016-76cfdd63c96b
+		summarizeBy: sum
+		sourceColumn: Taxable Amt
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column 'IGST Amt'
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: 50362467-d3df-437c-98e0-56addcb2b872
+		summarizeBy: sum
+		sourceColumn: IGST Amt
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column 'CGST Amt'
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: fa5559f2-b6ee-46ce-9fa7-e16f08d914a2
+		summarizeBy: sum
+		sourceColumn: CGST Amt
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column 'SGST Amt'
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: 1fae5c17-fa8d-474e-9bf0-7924097752db
+		summarizeBy: sum
+		sourceColumn: SGST Amt
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	partition NI_SalesReconSummary = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents(Text.TrimEnd(pSourceFolder, "\") & "\(Needle India) GST-R9 Working Sheet - Copy.xlsx"), null, true),
+				    Sheet = Source{[Item="Sales Reconciliation",Kind="Sheet"]}[Data],
+				    Indexed = Table.AddIndexColumn(Sheet, "Idx", 0, 1, Int64.Type),
+				    HeaderIdx = List.First(Table.SelectRows(Indexed, each [Column2] = "Description")[Idx]),
+				    Data = Table.FirstN(Table.SelectRows(Indexed, each [Idx] > HeaderIdx and [Column2] <> null and [Column2] <> ""), 5),
+				    Renamed = Table.RenameColumns(Data, {{"Column1", "F.Year"}, {"Column2", "Description"}, {"Column3", "Taxable Amt"}, {"Column4", "IGST Amt"}, {"Column5", "CGST Amt"}, {"Column6", "SGST Amt"}}),
+				    FilledFY = Table.FillDown(Renamed, {"F.Year"}),
+				    SortCol = Table.AddIndexColumn(FilledFY, "SortOrder", 1, 1, Int64.Type),
+				    Kept = Table.SelectColumns(SortCol, {"F.Year", "Description", "SortOrder", "Taxable Amt", "IGST Amt", "CGST Amt", "SGST Amt"}),
+				    Typed = Table.TransformColumnTypes(Kept, {{"F.Year", type text}, {"Description", type text}, {"SortOrder", Int64.Type}, {"Taxable Amt", Currency.Type}, {"IGST Amt", Currency.Type}, {"CGST Amt", Currency.Type}, {"SGST Amt", Currency.Type}})
+				in
+				    Typed
+

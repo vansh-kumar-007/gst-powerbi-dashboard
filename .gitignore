@@ -1,0 +1,34 @@
+# Source data workbooks (excluded from Git)
+Source/
+*.xlsx
+*.xls
+*.xlsm
+*.csv
+
+# Power BI local state, caches, and binary files
+**/.pbi/
+**/cache.abf
+**/localSettings.json
+**/unappliedChanges.json
+*.pbix
+*.pbit
+
+# Backups and temporary files
+*.bak
+*.tmp
+*.temp
+*.log
+*.orig
+*.swp
+*~
+~$*
+
+# Temporary screenshot validation folders
+validation-*/
+
+# OS / editor artifacts
+Thumbs.db
+Desktop.ini
+.DS_Store
+.vscode/
+node_modules/

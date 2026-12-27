@@ -1,0 +1,194 @@
+# GST Compliance & Reconciliation Analytics — Power BI Dashboard
+
+> **Status: Work in progress** — Phase 1 (dual-island data model and measures) is verified live in Power BI Desktop, and the first redesigned page (`NI | Overview`) plus custom theme and collapsed Filters pane are built. The remaining 7 planned pages are not built yet.
+
+A Power BI Project (`PBIP` / `PBIR` / `TMDL`) analytics dashboard. Built after my June-July 2026 internship at SSAR & Associates, using workbooks I worked on there, with AI assistance. It tracks GST outward supplies, Input Tax Credit (ITC), Reverse Charge Mechanism (RCM), tax payment settlement, and return reconciliations across two separate clients:
+
+- **Needle India** — FY 2025-26 (`April 2025 – March 2026`, annual GST-R9 working sheet)
+- **NITC HR** — June 2026 / FY 2026-27 (`GSTR-1` and `GSTR-3B` filings, plus `Dec'25 – Jun'26` ITC reversal/reclaim pool history)
+
+> **Published with permission:** SSAR & Associates approved publishing this project using real client and entity names. Underlying Excel source workbooks, binary `.pbix` files, `.pbi/` folders, caches, and local settings are excluded from this repository.
+
+> **AI disclosure:** AI tools (agentic coding/BI assistants with Power BI Modeling MCP and the Power BI Report Authoring CLI) assisted with workbook auditing, TMDL/PBIR generation, validation, and documentation. Final accounting interpretation and reconciliation sign-off remain subject to manual review against source returns.
+
+---
+
+## Project Purpose
+
+In Indian GST compliance, reconciling accounting books (e.g., Busy) against filed returns (`GSTR-1`, `GSTR-2B`, `GSTR-3B`) and annual working papers (`GSTR-9`) is normally performed across sprawling spreadsheets. This dashboard turns those working papers into a structured, audit-friendly Power BI model that:
+
+1. Keeps **two distinct legal entities completely isolated** (two separate star-schema islands, zero cross-client relationships, never combined).
+2. Tracks **control totals** directly against raw Excel detail rows instead of trusting hardcoded summary cells.
+3. Surfaces **exceptions and variances neutrally** (with raw source values preserved and unresolved items labeled `to be verified`) so reviewers can inspect differences without losing the audit trail.
+4. Uses **Indian Lakh/Crore display** (`Cr` / `L` / `₹`) on new KPI cards and scaled charts while keeping **exact full rupee precision** (`₹ #,0.00`) in tables and tooltips.
+
+---
+
+## Report Pages (Currently Built: 4)
+
+Only pages that currently exist in `GST_AI.Report` are listed below:
+
+| Page | Client | Period | Status & Contents |
+|---|---|---|---|
+| **NI \| Overview** | Needle India | FY 2025-26 | **New (Phase 2 started).** Custom theme (`GSTAuditTheme-3e8a1b5c.json`), dark navy left navigation rail (only `Overview` is linked; remaining 7 nav items are unlinked placeholders), header badge, 5 KPI cards (`Cr`/`L`/`₹` with exact-₹ hover tooltips), `Monthly Sales (₹ Lakhs)` column chart (noting Oct & Nov 2025 have no sales entries), `ITC Closing Balance: Books vs GSTR-3B (₹ Lakhs)` line chart, and 3 exception callout cards marked `to be verified`. |
+| **Sales Overview** | Needle India | FY 2025-26 | **Legacy page (repointed, layout pending redesign).** KPI cards (`NI Total Sales`, `NI Total Tax`, `NI Line Count`), monthly sales column chart, sales by customer bar chart, and `Party` dropdown slicer. |
+| **ITC Reconciliation** | Needle India | FY 2025-26 | **Legacy page (repointed, `$`→`₹` fixed, layout pending redesign).** `NI Closing Gap` card, monthly closing-gap column chart, and monthly ledger table (`Books Balance`, `GSTR-3B Balance`, `Gap` — all in `₹`). |
+| **NITC Sales Mix** | NITC HR | June 2026 | **Legacy page (repointed, layout pending redesign).** `NITC Outward Taxable` card (full number), clustered bar chart of `Sales Type` by `Taxable Value` (sorted largest first with data labels), and legacy footer note. Bars temporarily inherit the theme's Needle India teal (`#0F766E`) until NITC HR pages override to Royal Indigo (`#1D4ED8`). |
+
+The Filters pane is collapsed globally (`expanded = false`, `visible = true`) across all 4 pages.
+
+### Screenshots & PDF Export
+
+#### NI | Overview
+![NI | Overview](screenshots/ni-overview.png)
+
+#### Sales Overview (Legacy)
+![Sales Overview](screenshots/sales-overview.png)
+
+#### ITC Reconciliation (Legacy)
+![ITC Reconciliation](screenshots/itc-reconciliation.png)
+
+#### NITC Sales Mix (Legacy)
+![NITC Sales Mix](screenshots/nitc-sales-mix.png)
+
+> **PDF export:** PDF export to be added later.
+
+---
+
+## Data Model (PBIP / TMDL)
+
+All Excel queries read from a single Power Query folder parameter: **`pSourceFolder`** (`GST_AI.SemanticModel/definition/expressions.tmdl`). Auto Date/Time is disabled (`__PBI_TimeIntelligenceEnabled = 0`) and replaced with explicit marked Date tables.
+
+**Total:** 21 tables · 109 measures · 6 active one-direction (`* → 1`) relationships · **0 cross-client relationships**.
+
+### Island 1 — Needle India (`NI_*`, FY 2025-26)
+
+| Table | Role / Grain | Source Sheet |
+|---|---|---|
+| `NI_DimDate` | Marked Date table (`2025-04-01` to `2026-03-31`, 365 days, Apr–Mar fiscal sort) | Generated (DAX) |
+| `NI_SalesRegister` | Fact — 1 row per document/tax-rate line (68 rows, 66 distinct `Doc. No.`) | `Sales Register` |
+| `NI_SalesReconSummary` | Summary — Books vs GSTR-1 vs GSTR-3B & diffs (5 rows) | `Sales Reconciliation` Table 1 |
+| `NI_SalesSlabMix` | Summary — supply-type & GST slab mix (7 rows) | `Sales Reconciliation` Table 2 |
+| `NI_GSTReconOpening` | Snapshot — opening ITC balance (1 row) | `GST Reconciliation Sheet` (`R25`) |
+| `NI_GSTReconMonthly` | Fact — monthly ITC input, output & non-additive closing balances (12 rows; all money columns formatted as `₹` / `en-IN`) | `GST Reconciliation Sheet` (`R6:R17` + `R26:R37`) |
+| `NI_ITCBifurcation` | Fact — supplier-wise non-RCM ITC: Capital Goods (18) + Input G/S (129) = 147 rows | `ITC Bifurcation Sheet` |
+| `NI_RCM` | Fact — RCM voucher lines (47 rows, 43 distinct voucher numbers) | `RCM Working Sheet` |
+| `NI_RemainingITC` | Fact — unclaimed FY 2025-26 B2B invoices (10 rows) | `Remaining ITC of FY 2025-26` |
+| `NI_GapBridge` | Ordered waterfall helper (4 steps: Opening, Input, Output `3B − Busy = −1.69`, Closing) | Generated (DAX) |
+| `_Measures_NI` | Measure table (60 measures, incl. scaled `(L)` / `(Cr)` and `(Display)` variants) | Generated (DAX) |
+
+**Relationships:** `NI_SalesRegister[Doc. Date] → NI_DimDate[Date]`, `NI_GSTReconMonthly[Month] → NI_DimDate[Date]`, `NI_RCM[Date] → NI_DimDate[Date]`.
+
+### Island 2 — NITC HR (`NITC_*`, June 2026 / FY 2026-27)
+
+| Table | Role / Grain | Source Sheet |
+|---|---|---|
+| `NITC_DimDate` | Marked Date table (`2025-12-01` to `2026-06-30`, 212 days; covers `Dec'25–Jun'26` pool + `Jun'26`) | Generated (DAX) |
+| `NITC_Outward` | Fact — outward supply lines across `4A`, `EXPWP`, `EXPWOP`, `B2CS`, `Exempt` (75 rows / 70 distinct invoices) | `GST-R1` detail tabs |
+| `NITC_HSNSummary` | Summary — HSN-wise outward summary (`9 B2B` + `18 B2C` = 27 rows) | `HSN Wise Summary (B2B/B2C)` |
+| `NITC_DocumentsIssued` | Fact — Table 13 document series (68 rows, 4 types) | `Document Issued` |
+| `NITC_RCM` | Fact — RCM voucher lines (64 rows, 40 distinct inv. nos.; single deduplicated copy) | `GSTR-3B!RCM Summary` |
+| `NITC_GSTR2B` | Fact — GSTR-2B inward documents (641 rows: 605 `B2B`, 30 `B2B-CDNR`, 6 `IMPG`) | `ITC as per GSTR-2B` |
+| `NITC_ITCReclaimedDetail` | Fact — prior-period invoices (`Dec'25–May'26`, 82 rows) | `ITC Reclaimed Working` |
+| `NITC_ITCReversalTrend` | Fact — monthly reversal/reclaim pool (`Dec'25–Jun'26`, 7 active months) | `ITC Reversal & Reclaimed Workin` |
+| `NITC_GSTR3B_Summary` | Summary — statutory Tables `I`, `III`, `IV`, `VII` extract (23 rows) | `GST-R3B` |
+| `_Measures_NITC` | Measure table (49 measures, incl. scaled `(L)` / `(Cr)` and `(Display)` variants) | Generated (DAX) |
+
+**Relationships:** `NITC_Outward[InvoiceDate] → NITC_DimDate[Date]`, `NITC_RCM[InvoiceDate] → NITC_DimDate[Date]`, `NITC_ITCReversalTrend[ReturnMonth] → NITC_DimDate[Date]`.
+
+---
+
+## Key Measures
+
+### Needle India (`_Measures_NI` — 60 measures)
+- **Sales:** `NI Total Sales`, `NI Total Tax`, `NI Invoice Value`, `NI Line Count` (68), `NI Distinct Docs` (66), `NI Slab Taxable`, `NI Slab Total Tax`
+- **Reconciliation & Bridge:** `NI Opening Bal Gap` (`+₹ 39,401.89`), `NI Input Gap (Busy - 3B)` (`−₹ 16,095.48`), `NI Output Gap (Busy - 3B)` (`+₹ 1.69`), `NI Output Bridge Impact` (`−₹ 1.69` — reduces closing gap), `NI Closing Bal Books` / `(L)`, `NI Closing Bal 3B` / `(L)`, `NI Closing Gap` (`+₹ 23,304.72`, non-additive), `NI Gap Bridge Value`, `NI Recon Books vs GSTR1 IGST Diff` (`−₹ 0.03`)
+- **ITC Suppliers, RCM & Pending:** `NI Non-RCM ITC`, `NI CapGoods ITC`, `NI Input GS ITC`, `NI Purchase Taxable`, `NI Supplier Count`, `NI RCM Taxable`, `NI RCM Tax`, `NI Recon RCM Tax`, `NI RCM Recon Diff`, `NI Pending ITC`, `NI Pending At-Risk ITC`
+
+### NITC HR (`_Measures_NITC` — 49 measures)
+- **Outward Sales & HSN/Docs:** `NITC Outward Taxable`, `NITC Outward Tax`, `NITC Outward Share (%)`, `NITC Invoice Count` (70), `NITC EXPWP Taxable`, `NITC EXPWOP Taxable`, `NITC EXPWOP Portal Diff` (`₹ 92,106.00`), `NITC HSN Taxable`, `NITC Total Docs Issued` (1,763), `NITC Cancelled Docs` (22), `NITC Net Docs Issued` (1,741)
+- **ITC, GSTR-2B & Reversal Pool:** `NITC 2B Raw Taxable`, `NITC 2B Raw Tax`, `NITC 2B Doc Count` (641), `NITC 3B Gross ITC`, `NITC 3B Reversed ITC`, `NITC 3B Net ITC`, `NITC 3B Reclaimed ITC`, `NITC IRW Reclaimed Tax`, `NITC IRW Reversed Others Tax`, `NITC IRR Closing Bal` (non-additive)
+- **Tax Payment & RCM:** `NITC Fwd Tax Payable`, `NITC Paid via ITC`, `NITC RCM Taxable`, `NITC RCM Tax (Exact)`, `NITC RCM Payable (3B)`, `NITC Paid in Cash`, `NITC Interest & Late Fee`
+
+---
+
+## Checks Done (Current Status)
+
+| Check | Status | Details |
+|---|---|---|
+| Excel formula error audit | **Passed** | All 24 sheets across all 3 source workbooks inspected; **0 formula errors**. |
+| Power Query M syntax fixes & live Desktop load | **Passed** | Fixed unquoted `[#"Closing Balance Books"]` / `[#"Closing Balance GSTR-3B"]` (`Invalid identifier.`), `Table.TransformColumnTypes` list nesting in `NI_GSTReconMonthly`, and `List.Combine` / extra `)` in `NITC_GSTR3B_Summary` & `NITC_ITCReversalTrend`. Model opens and refreshes cleanly in Power BI Desktop. |
+| Currency format cleanup | **Passed** | All 15 `\$` / `en-US` columns in `NI_GSTReconMonthly` changed to `₹` / `en-IN`. Verified via `INFO.COLUMNS()`: **0 columns** across the model contain `$`. |
+| Live refresh, measures & relationships | **Passed** | 21 tables loaded, **109 / 109 measures** in `State = 1` (`ErrorMessage = null`), 6 active single-direction relationships, **0 orphan dates, 0 blank dates**, 0 cross-client links. (`NI Gap Bridge Value` is intentionally `BLANK()` at grand total; all 4 waterfall steps verified.) |
+| Excel detail-row vs DAX control totals | **Passed** | Every control total recalculated from raw Excel detail rows matched live DAX to the paisa (including `NI Output Bridge Impact = -1.69` → `NI Closing Gap = 23,304.72`, `NI Total Sales = 60,550,600.56`, `NITC Outward Taxable = 42,934,965.00`, `NITC 3B Net ITC = 1,782,774.50`, `NITC Paid via ITC = 1,699,085.00`, `NITC Paid in Cash = 6,234.00`). |
+| PBIR report validation | **Passed (with warnings)** | `powerbi-report-author validate` reported **0 errors**, 4 warnings (1 pre-existing `68px < 76px` dropdown slicer height on `Sales Overview`; 3 `PBIR_SCHEMA_UNREACHABLE` warnings for remote `3.5.0` / `2.2.0` / `2.16.0` schemas). |
+| Visual review (live Desktop screenshots) | **Passed (minor polish open)** | All 4 pages rendered in Desktop with collapsed Filters pane, `₹` values in `ITC Reconciliation`, zero error icons, and zero clipped cards/buttons/textboxes. Temporary validation screenshots were deleted after review. |
+| Current screenshots in repo | **Passed** | All 4 current page PNGs captured live from Power BI Desktop (`--scale 2`) into `screenshots/` and embedded above. |
+| PDF export | **Pending** | PDF export to be added later. |
+
+### Known Visual Polish Items (Not Yet Fixed)
+
+- `NI | Overview` exception cards: thin square left accent bar slightly overlaps the rounded `8px` corners of the background card.
+- `NI | Overview` `ITC Closing Balance` line chart: legend displays raw measure names (`NI Closing Bal Books (L)`, `NI Closing Bal 3B (L)`) rather than short labels (`Books`, `GSTR-3B`).
+- `NI | Overview` `Monthly Sales (₹ Lakhs)`: `Oct'25` and `Nov'25` have no sales entries (explained in subtitle; omitted from categorical X-axis).
+- Legacy `NITC Sales Mix` bars inherit Needle India teal (`#0F766E`) from `dataColors[0]` until replaced by NITC HR pages styled in Royal Indigo (`#1D4ED8`); its footer text is also stale (`"Summary figures entered from the June 2026 GSTR-1"`).
+- Legacy `Sales Overview` and `ITC Reconciliation` still use `M`/`K` axes, unaligned layouts, and (on `ITC Reconciliation`) a scrolled table and stale `"Portal"` chart title.
+
+---
+
+## Items Still To Be Verified
+
+Full line-by-line tracking lives in [`DATA_QUALITY_NOTES.md`](DATA_QUALITY_NOTES.md). Raw workbook values are preserved and labeled **`to be verified`** (no unconfirmed causes stated):
+
+- **Needle India (FY 2025-26):**
+  - `Sales Reconciliation`: `−₹ 0.03` IGST diff (Books vs GSTR-1/3B); blank CGST/SGST cells on `Inter-State Job Work 5%`.
+  - `Sales Register`: `+₹ 7.95` diff (`Invoice Value` vs `Taxable + Tax`); `NDLI/001/25-26` split across 3 tax-rate rows; 6 zero-tax export invoices carrying `Tax Rates = 0.05`.
+  - `RCM Working Sheet` vs `GST Reconciliation Sheet`: **`−₹ 24,178.00`** net tax diff (`Anna Naumova` `₹ 24,180.00` IGST present in RCM & Input G/S bifurcation, absent from Recon RCM); Apr/May/Jun/Jul/Aug/Dec/Jan differences; duplicate voucher IDs (`RCM/08`, `RCM/39`, `RCM/41`); no Feb'26 rows.
+  - `GST Reconciliation Sheet`: Opening (`+₹ 39,401.89`), Input (`−₹ 16,095.48`), Output (`+₹ 1.69` / bridge `−₹ 1.69`), Closing (`+₹ 23,304.72`) gaps; negative IGST input in `Sep'25`; GSTR-3B output RCM columns (`O:Q`) equal `0`.
+  - `ITC Bifurcation Sheet`: `₹ 0.40` CGST/SGST mismatch on `Ambay Sewing Systems`; 6 vendors appearing in both Capital Goods and Input G/S; near-duplicate/typo vendor names kept raw.
+  - `Remaining ITC of FY 2025-26`: 4 invoices marked `"Invoice not received"` (`₹ 5,265.00` ITC); header typo `"Statue as on Date"`.
+- **NITC HR (June 2026):**
+  - `GSTR-1`: `₹ 0.99` diff between section invoice totals and HSN total value (`D51`); summary exempt count `1` vs `3` listed invoices; `EXPWOP` Books–Portal diff of `₹ 92,106.00` (`4` multi-rate invoices, `3` `$ Rate Difference`, `1` `Shipping Charges Difference`); HSN `62044390` at `18%` showing `6.84%` effective tax ratio.
+  - `RCM Details` / `RCM Summary`: `GSTR-1` header `"Jun (2025-26)"` vs June 2026 dates; duplicate voucher IDs (`RCM/091`, `RCM/124`); `40` RCM invoices vs `38` payment vouchers in `Document Issued`.
+  - `GST-R3B` & `GSTR-2B`: `Table VIII` row label `"December"`; 3 blank supplier names (`07ABBFB5276H1ZG`); `FLYWING CARGO` `2B` RCM-tagged rows (`₹ 32,093.00`) vs `RCM Summary` (`₹ 32,203.00`); `2B` cross-check offset (`−₹ 27,798.11`); `ITC Reversal & Reclaimed Workin` `Jun'26` IGST closing balance (`₹ 17,539` vs `₹ 13,480.15` = `₹ 4,058.85` diff) and hardcoded `ITC Claimed`.
+
+---
+
+## How to Open & Refresh Locally
+
+1. Place the three source Excel workbooks in a local folder (excluded from this repo):
+   - `(Needle India) GST-R9 Working Sheet - Copy.xlsx`
+   - `GST-R1 (NITC-HR) (Jun'26).xlsx`
+   - `GSTR-3B (NITC-HR) (Jun'26).xlsx`
+2. Open `GST_AI.pbip` in **Power BI Desktop** (PBIR / TMDL preview supported build).
+3. Update the **`pSourceFolder`** Power Query parameter (**Transform data → Edit parameters**) to point to your local folder.
+4. Click **Refresh** to populate all import tables and calculate all measures.
+
+---
+
+## Repository Structure
+
+```text
+gst-powerbi-dashboard/
+├── .gitignore
+├── DATA_QUALITY_NOTES.md
+├── GST_AI.pbip
+├── GST_AI.Report/
+│   ├── .platform
+│   ├── definition.pbir
+│   ├── StaticResources/
+│   │   ├── RegisteredResources/GSTAuditTheme-3e8a1b5c.json
+│   │   └── SharedResources/BaseThemes/Fluent2-CY26SU12.json
+│   └── definition/
+├── GST_AI.SemanticModel/
+│   ├── .platform
+│   ├── definition.pbism
+│   ├── diagramLayout.json
+│   └── definition/
+├── README.md
+└── screenshots/
+    ├── itc-reconciliation.png
+    ├── ni-overview.png
+    ├── nitc-sales-mix.png
+    └── sales-overview.png
+```

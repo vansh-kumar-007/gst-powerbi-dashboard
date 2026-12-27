@@ -1,0 +1,39 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["pSourceFolder", "NI_SalesRegister", "NI_SalesReconSummary", "NI_SalesSlabMix", "NI_GSTReconOpening", "NI_GSTReconMonthly", "NI_ITCBifurcation", "NI_RCM", "NI_RemainingITC", "NITC_Outward", "NITC_HSNSummary", "NITC_DocumentsIssued", "NITC_RCM", "NITC_GSTR2B", "NITC_ITCReclaimedDetail", "NITC_ITCReversalTrend", "NITC_GSTR3B_Summary"]
+
+annotation PBI_ProTooling = ["MCP-PBIModeling","DevMode"]
+
+ref table NI_DimDate
+ref table NI_SalesRegister
+ref table NI_SalesReconSummary
+ref table NI_SalesSlabMix
+ref table NI_GSTReconOpening
+ref table NI_GSTReconMonthly
+ref table NI_ITCBifurcation
+ref table NI_RCM
+ref table NI_RemainingITC
+ref table NI_GapBridge
+ref table _Measures_NI
+ref table NITC_DimDate
+ref table NITC_Outward
+ref table NITC_HSNSummary
+ref table NITC_DocumentsIssued
+ref table NITC_RCM
+ref table NITC_GSTR2B
+ref table NITC_ITCReclaimedDetail
+ref table NITC_ITCReversalTrend
+ref table NITC_GSTR3B_Summary
+ref table _Measures_NITC
+
+ref cultureInfo en-US
+

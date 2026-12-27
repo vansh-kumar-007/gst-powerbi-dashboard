@@ -1,0 +1,147 @@
+/// NITC HR monthly ITC Reversal & Reclaimed pool (Dec'25-Jun'26 active months only; blank Jul'26-Mar'27 rows excluded). Closing balances are non-additive.
+table NITC_ITCReversalTrend
+	lineageTag: 7dfd2cef-663b-40ad-a05d-87cc121135c4
+
+	column ReturnMonth
+		dataType: dateTime
+		formatString: mmm yyyy
+		lineageTag: 09feac34-9662-4dc2-b405-508c9c7a6736
+		summarizeBy: none
+		sourceColumn: ReturnMonth
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column ReturnMonthLabel
+		dataType: string
+		lineageTag: 083e2f09-68be-43df-8512-e2aaa673bf9b
+		summarizeBy: none
+		sourceColumn: ReturnMonthLabel
+
+	column ClaimedIGST
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: ea9af4f9-9849-4f18-b832-a6d76693362e
+		summarizeBy: sum
+		sourceColumn: ClaimedIGST
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column ClaimedCGST
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: c23ebf20-7366-42dd-92f1-089deea2b334
+		summarizeBy: sum
+		sourceColumn: ClaimedCGST
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column ClaimedSGST
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: c305dc47-6b74-49af-9b7e-1f24e19d8634
+		summarizeBy: sum
+		sourceColumn: ClaimedSGST
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column ReversedIGST
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: 5698230a-d93a-4dba-a913-309a23511b6f
+		summarizeBy: sum
+		sourceColumn: ReversedIGST
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column ReversedCGST
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: 9656d802-db10-45b7-944c-704ac4284cbe
+		summarizeBy: sum
+		sourceColumn: ReversedCGST
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column ReversedSGST
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: 4b24bb88-c870-44b2-8b0a-c06bb1e16464
+		summarizeBy: sum
+		sourceColumn: ReversedSGST
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column ReclaimedIGST
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: 3ce4144a-0da4-4615-9140-3618fcc40f4a
+		summarizeBy: sum
+		sourceColumn: ReclaimedIGST
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column ReclaimedCGST
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: c03f9dea-8955-425d-a9fc-4405f1491363
+		summarizeBy: sum
+		sourceColumn: ReclaimedCGST
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column ReclaimedSGST
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: 41598346-963a-40f2-9175-01c6b6d8a9aa
+		summarizeBy: sum
+		sourceColumn: ReclaimedSGST
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column ClosingIGST
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: b5ae0ed4-d4b4-4d66-86b9-53fbc9694a8d
+		summarizeBy: sum
+		sourceColumn: ClosingIGST
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column ClosingCGST
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: ebc46377-a831-4b47-a142-aed4cb957836
+		summarizeBy: sum
+		sourceColumn: ClosingCGST
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column ClosingSGST
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: 4186e4d1-3e05-4555-8f00-1854b85234ce
+		summarizeBy: sum
+		sourceColumn: ClosingSGST
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	partition NITC_ITCReversalTrend = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents(Text.TrimEnd(pSourceFolder, "\") & "\GSTR-3B (NITC-HR) (Jun'26).xlsx"), null, true),
+				    Sheet = Source{[Item="ITC Reversal & Reclaimed Workin",Kind="Sheet"]}[Data],
+				    Data = Table.SelectRows(Sheet, each [Column1] <> null and Text.Contains(Text.From([Column1]), "'") and (Number.From([Column2] ?? 0) <> 0 or Number.From([Column5] ?? 0) <> 0 or Number.From([Column8] ?? 0) <> 0)),
+				    Renamed = Table.RenameColumns(Data, {
+				        {"Column1","ReturnMonthLabel"},
+				        {"Column2","ClaimedIGST"},{"Column3","ClaimedCGST"},{"Column4","ClaimedSGST"},
+				        {"Column5","ReversedIGST"},{"Column6","ReversedCGST"},{"Column7","ReversedSGST"},
+				        {"Column8","ReclaimedIGST"},{"Column9","ReclaimedCGST"},{"Column10","ReclaimedSGST"},
+				        {"Column11","ClosingIGST"},{"Column12","ClosingCGST"},{"Column13","ClosingSGST"}
+				    }),
+				    WithDate = Table.AddColumn(Renamed, "ReturnMonth", each Date.FromText("01 " & Text.Replace([ReturnMonthLabel], "'", " 20"), "en-US"), type date),
+				    Ordered = Table.SelectColumns(WithDate, {"ReturnMonth","ReturnMonthLabel","ClaimedIGST","ClaimedCGST","ClaimedSGST","ReversedIGST","ReversedCGST","ReversedSGST","ReclaimedIGST","ReclaimedCGST","ReclaimedSGST","ClosingIGST","ClosingCGST","ClosingSGST"}),
+				    Typed = Table.TransformColumnTypes(Ordered, List.Combine({{{"ReturnMonth", type date},{"ReturnMonthLabel", type text}}, List.Transform(List.Skip(Table.ColumnNames(Ordered), 2), each {_, Currency.Type})}))
+				in
+				    Typed
+

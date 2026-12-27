@@ -1,0 +1,129 @@
+/// NITC HR June 2026 HSN-wise outward summary (9 B2B + 18 B2C rows).
+table NITC_HSNSummary
+	lineageTag: b0d9fe76-0298-49c4-ae73-7d5f206c3883
+
+	column Segment
+		dataType: string
+		lineageTag: 8be0d972-ec55-428a-99f0-20540e1a2878
+		summarizeBy: none
+		sourceColumn: Segment
+
+	column HSN
+		dataType: string
+		lineageTag: 3d6114b6-bba8-4f6a-b3a7-71735a0ad8e6
+		summarizeBy: none
+		sourceColumn: HSN
+
+	column Unit
+		dataType: string
+		lineageTag: 7aa7faac-d485-485a-8304-0769a03fbd75
+		summarizeBy: none
+		sourceColumn: Unit
+
+	column UQC
+		dataType: string
+		lineageTag: 75945f4e-bfb1-439e-a609-89d46461780a
+		summarizeBy: none
+		sourceColumn: UQC
+
+	column 'Total Quantity'
+		dataType: double
+		formatString: #,0.##
+		lineageTag: 040b6bed-41cd-440b-a8db-b88cf589bcb0
+		summarizeBy: sum
+		sourceColumn: Total Quantity
+
+	column 'Total Value'
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: f5b4ec72-0ad5-46cd-b512-46df6deb2161
+		summarizeBy: sum
+		sourceColumn: Total Value
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column Rate
+		dataType: double
+		formatString: 0.00%
+		lineageTag: e21590cf-861e-4e15-895f-a9e31abfaeb0
+		summarizeBy: none
+		sourceColumn: Rate
+
+	column 'Taxable Value'
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: ee2e0b2b-29f6-42fc-a41b-2ea2ac460b8c
+		summarizeBy: sum
+		sourceColumn: Taxable Value
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column IGST
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: 4d98bff0-8f15-41b9-af31-c4d2f779b6d6
+		summarizeBy: sum
+		sourceColumn: IGST
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column CGST
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: 1e4fc3e1-bac1-462c-a1d1-a1046819db6a
+		summarizeBy: sum
+		sourceColumn: CGST
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column SGST
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: 9a2e1275-1b24-40bd-8d08-3c4c6a875a74
+		summarizeBy: sum
+		sourceColumn: SGST
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column Cess
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: f9c2ff78-05e9-4916-b108-405ce8eca006
+		summarizeBy: sum
+		sourceColumn: Cess
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column 'Total Tax Amount'
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: 1138cb3b-46fd-41d5-a08f-929b7861aea4
+		summarizeBy: sum
+		sourceColumn: Total Tax Amount
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	partition NITC_HSNSummary = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents(Text.TrimEnd(pSourceFolder, "\") & "\GST-R1 (NITC-HR) (Jun'26).xlsx"), null, true),
+				    ReadHSN = (sheetName as text, seg as text) =>
+				        let
+				            S = Source{[Item=sheetName,Kind="Sheet"]}[Data],
+				            I = Table.AddIndexColumn(S, "Idx", 0, 1, Int64.Type),
+				            H = List.First(Table.SelectRows(I, each [Column1] = "HSN")[Idx]),
+				            T = List.First(Table.SelectRows(I, each [Column3] = "Totals")[Idx]),
+				            D = Table.SelectRows(I, each [Idx] > H and [Idx] < T and [Column1] <> null),
+				            K = Table.SelectColumns(D, {"Column1","Column2","Column3","Column4","Column5","Column6","Column7","Column8","Column9","Column10","Column11","Column12"}),
+				            R = Table.RenameColumns(K, {{"Column1","HSN"},{"Column2","Unit"},{"Column3","UQC"},{"Column4","Total Quantity"},{"Column5","Total Value"},{"Column6","RatePct"},{"Column7","Taxable Value"},{"Column8","IGST"},{"Column9","CGST"},{"Column10","SGST"},{"Column11","Cess"},{"Column12","Total Tax Amount"}}),
+				            WithSeg = Table.AddColumn(R, "Segment", each seg, type text),
+				            WithRate = Table.AddColumn(WithSeg, "Rate", each Number.From([RatePct]) / 100, type number),
+				            DropPct = Table.RemoveColumns(WithRate, {"RatePct"})
+				        in DropPct,
+				    Combined = Table.Combine({ReadHSN("HSN Wise Summary (B2B)", "B2B"), ReadHSN("HSN Wise Summary (B2C)", "B2C")}),
+				    Ordered = Table.SelectColumns(Combined, {"Segment","HSN","Unit","UQC","Total Quantity","Total Value","Rate","Taxable Value","IGST","CGST","SGST","Cess","Total Tax Amount"}),
+				    Typed = Table.TransformColumnTypes(Ordered, {{"Segment", type text},{"HSN", type text},{"Unit", type text},{"UQC", type text},{"Total Quantity", type number},{"Total Value", Currency.Type},{"Rate", type number},{"Taxable Value", Currency.Type},{"IGST", Currency.Type},{"CGST", Currency.Type},{"SGST", Currency.Type},{"Cess", Currency.Type},{"Total Tax Amount", Currency.Type}})
+				in
+				    Typed
+

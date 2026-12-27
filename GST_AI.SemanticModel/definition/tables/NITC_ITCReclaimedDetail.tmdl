@@ -1,0 +1,131 @@
+/// NITC HR prior-period invoices (Dec'25-May'26) tracked for reversal/reclaim in Jun'26 return (82 rows).
+table NITC_ITCReclaimedDetail
+	lineageTag: 61489b9a-a6c2-448f-b907-521f0e2f1016
+
+	column GSTIN
+		dataType: string
+		lineageTag: c7fb07ac-2618-4b76-a99c-95fe181e0755
+		summarizeBy: none
+		sourceColumn: GSTIN
+
+	column Category
+		dataType: string
+		lineageTag: 00deaa1f-c2e1-4cc9-911e-509b9a948b47
+		summarizeBy: none
+		sourceColumn: Category
+
+	column SupplierName
+		dataType: string
+		lineageTag: 198d1937-a0c6-4041-8c77-2b9f57a72f00
+		summarizeBy: none
+		sourceColumn: SupplierName
+
+	column InvoiceNo
+		dataType: string
+		lineageTag: a90f6255-0ded-4915-93a7-e78f57c39745
+		summarizeBy: none
+		sourceColumn: InvoiceNo
+
+	column InvoiceType
+		dataType: string
+		lineageTag: 93e777e9-446c-4a08-bef3-87b4ab749794
+		summarizeBy: none
+		sourceColumn: InvoiceType
+
+	column InvoiceDate
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: ca204bf2-c64e-4a1f-a325-73fa685ed3c7
+		summarizeBy: none
+		sourceColumn: InvoiceDate
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column InvoiceValue
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: d6e4877f-cea2-4134-a965-2e61dbda2b4b
+		summarizeBy: sum
+		sourceColumn: InvoiceValue
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column TaxableValue
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: 45c5963d-218a-4b22-a4ca-1be21ae9ae31
+		summarizeBy: sum
+		sourceColumn: TaxableValue
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column IGST
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: 56d92fb4-b914-4b95-8108-57c2355b980d
+		summarizeBy: sum
+		sourceColumn: IGST
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column CGST
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: 62d21037-e11d-4328-8f15-dd23452dbefa
+		summarizeBy: sum
+		sourceColumn: CGST
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column SGST
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: ec895613-eb09-4bcb-8c45-56913b0de5ce
+		summarizeBy: sum
+		sourceColumn: SGST
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column FilingPeriod
+		dataType: string
+		lineageTag: 4116beab-3ca5-460d-af08-d7a27eb2e7d8
+		summarizeBy: none
+		sourceColumn: FilingPeriod
+
+	column FilingDate
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: f4b5d7d3-c26d-4f6f-aa85-302171cb7a59
+		summarizeBy: none
+		sourceColumn: FilingDate
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Remarks
+		dataType: string
+		lineageTag: 6e5739c1-1148-42cf-881e-7946555c0146
+		summarizeBy: none
+		sourceColumn: Remarks
+
+	partition NITC_ITCReclaimedDetail = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents(Text.TrimEnd(pSourceFolder, "\") & "\GSTR-3B (NITC-HR) (Jun'26).xlsx"), null, true),
+				    Sheet = Source{[Item="ITC Reclaimed Working",Kind="Sheet"]}[Data],
+				    Indexed = Table.AddIndexColumn(Sheet, "Idx", 0, 1, Int64.Type),
+				    HIdx = List.First(Table.SelectRows(Indexed, each [Column4] = "Invoice number")[Idx]),
+				    Data = Table.SelectRows(Indexed, each [Idx] > HIdx and [Column1] <> null and Text.Trim(Text.From([Column1])) <> ""),
+				    Kept = Table.SelectColumns(Data, {"Column1","Column2","Column3","Column4","Column5","Column6","Column7","Column8","Column9","Column10","Column11","Column12","Column13","Column14"}),
+				    Renamed = Table.RenameColumns(Kept, {
+				        {"Column1","GSTIN"},{"Column2","Category"},{"Column3","SupplierName"},
+				        {"Column4","InvoiceNo"},{"Column5","InvoiceType"},{"Column6","InvoiceDate"},
+				        {"Column7","InvoiceValue"},{"Column8","TaxableValue"},
+				        {"Column9","IGST"},{"Column10","CGST"},{"Column11","SGST"},
+				        {"Column12","FilingPeriod"},{"Column13","FilingDate"},{"Column14","Remarks"}
+				    }),
+				    TypedDates = Table.TransformColumnTypes(Renamed, {{"InvoiceDate", type date},{"FilingDate", type date}}, "en-IN"),
+				    Typed = Table.TransformColumnTypes(TypedDates, {{"GSTIN", type text},{"Category", type text},{"SupplierName", type text},{"InvoiceNo", type text},{"InvoiceType", type text},{"InvoiceValue", Currency.Type},{"TaxableValue", Currency.Type},{"IGST", Currency.Type},{"CGST", Currency.Type},{"SGST", Currency.Type},{"FilingPeriod", type text},{"Remarks", type text}})
+				in
+				    Typed
+

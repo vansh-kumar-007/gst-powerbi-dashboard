@@ -1,0 +1,8 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.2.0/schema.json",
+  "name": "d08f446d1cb2995be1ea",
+  "displayName": "ITC Reconciliation",
+  "displayOption": "ActualSize",
+  "height": 720,
+  "width": 1280
+}

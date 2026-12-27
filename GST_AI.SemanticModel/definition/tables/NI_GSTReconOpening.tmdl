@@ -1,0 +1,150 @@
+/// Needle India FY 2025-26 opening ITC balance (row 25 of GST Reconciliation Sheet). Grain: one opening snapshot row.
+table NI_GSTReconOpening
+	lineageTag: 0bd128f1-9248-4770-8d82-a060fe7a769b
+
+	column 'Busy IGST'
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: 0c1e5249-4017-4fd3-8964-052ffda65080
+		summarizeBy: sum
+		sourceColumn: Busy IGST
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column 'Busy CGST'
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: a689dcba-49c5-4389-9153-a867c45fea3b
+		summarizeBy: sum
+		sourceColumn: Busy CGST
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column 'Busy SGST'
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: ae43ba3b-6d6a-469c-94d0-e5e55a131b78
+		summarizeBy: sum
+		sourceColumn: Busy SGST
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column 'Busy RCM IGST'
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: 0200e914-6d58-4c4c-9aee-8aef521f1e5b
+		summarizeBy: sum
+		sourceColumn: Busy RCM IGST
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column 'Busy RCM CGST'
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: 85ceea60-4d59-41ab-a038-147db1316228
+		summarizeBy: sum
+		sourceColumn: Busy RCM CGST
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column 'Busy RCM SGST'
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: 5d845b07-f8a0-41b0-870b-d77a6dea53d0
+		summarizeBy: sum
+		sourceColumn: Busy RCM SGST
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column 'Busy Total'
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: 47728cb6-abfe-473d-908f-ab79dd2f9065
+		summarizeBy: sum
+		sourceColumn: Busy Total
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column '3B IGST'
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: 67bfe76a-7faa-4409-8ac6-0df02f15e64c
+		summarizeBy: sum
+		sourceColumn: 3B IGST
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column '3B CGST'
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: a9f8b9e0-9ee2-4fae-b108-b6abd877fb10
+		summarizeBy: sum
+		sourceColumn: 3B CGST
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column '3B SGST'
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: 3b1b61cb-178f-47a9-b5e9-564027f55c87
+		summarizeBy: sum
+		sourceColumn: 3B SGST
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column '3B RCM IGST'
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: 77f223f4-7bae-4e58-aa01-3b97e7491f81
+		summarizeBy: sum
+		sourceColumn: 3B RCM IGST
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column '3B RCM CGST'
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: 1cbd87b6-4232-4cb6-bfd1-eeba25816330
+		summarizeBy: sum
+		sourceColumn: 3B RCM CGST
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column '3B RCM SGST'
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: 52321504-9293-40ab-9ee2-d2f4ee885816
+		summarizeBy: sum
+		sourceColumn: 3B RCM SGST
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column '3B Total'
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: e5c55c90-a5b8-4560-8e60-5ff42243111b
+		summarizeBy: sum
+		sourceColumn: 3B Total
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	partition NI_GSTReconOpening = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents(Text.TrimEnd(pSourceFolder, "\") & "\(Needle India) GST-R9 Working Sheet - Copy.xlsx"), null, true),
+				    Sheet = Source{[Item="GST Reconciliation Sheet",Kind="Sheet"]}[Data],
+				    OpRow = Table.SelectRows(Sheet, each Text.Trim(Text.From([Column1] ?? "")) = "Op. Bal."),
+				    Selected = Table.SelectColumns(OpRow, {"Column2","Column3","Column4","Column5","Column6","Column7","Column8","Column11","Column12","Column13","Column14","Column15","Column16","Column17"}),
+				    Renamed = Table.RenameColumns(Selected, {
+				        {"Column2","Busy IGST"},{"Column3","Busy CGST"},{"Column4","Busy SGST"},
+				        {"Column5","Busy RCM IGST"},{"Column6","Busy RCM CGST"},{"Column7","Busy RCM SGST"},
+				        {"Column8","Busy Total"},
+				        {"Column11","3B IGST"},{"Column12","3B CGST"},{"Column13","3B SGST"},
+				        {"Column14","3B RCM IGST"},{"Column15","3B RCM CGST"},{"Column16","3B RCM SGST"},
+				        {"Column17","3B Total"}
+				    }),
+				    Typed = Table.TransformColumnTypes(Renamed, List.Transform(Table.ColumnNames(Renamed), each {_, Currency.Type}))
+				in
+				    Typed
+

@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "GST_AI"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "b858be49-44fb-4e8d-8207-e449808e0b2a"
+  }
+}

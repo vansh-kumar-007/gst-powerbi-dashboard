@@ -1,0 +1,72 @@
+/// NITC HR June 2026 Table 13 Documents Issued (68 series rows across 4 types).
+table NITC_DocumentsIssued
+	lineageTag: edb062a0-042f-4cbd-8b98-ad272bf8c9ba
+
+	column SectionNo
+		dataType: int64
+		formatString: 0
+		lineageTag: e15f2052-3570-462e-8c58-d0d2c658689d
+		summarizeBy: none
+		sourceColumn: SectionNo
+
+	column DocumentType
+		dataType: string
+		lineageTag: f4bce4d1-e749-4a3b-97e0-44a068784841
+		summarizeBy: none
+		sourceColumn: DocumentType
+
+	column SrNoFrom
+		dataType: string
+		lineageTag: fec9557e-7e82-46ee-890e-16c02d2d1ec1
+		summarizeBy: none
+		sourceColumn: SrNoFrom
+
+	column SrNoTo
+		dataType: string
+		lineageTag: f94e6141-e3e6-43d2-8712-94149f5f89a0
+		summarizeBy: none
+		sourceColumn: SrNoTo
+
+	column TotalNumber
+		dataType: int64
+		formatString: #,0
+		lineageTag: e2867335-b2d3-4d0c-a901-b39d2b198c74
+		summarizeBy: sum
+		sourceColumn: TotalNumber
+
+	column Cancelled
+		dataType: int64
+		formatString: #,0
+		lineageTag: 92c36071-0bf2-43c4-a42b-1216ccb149b2
+		summarizeBy: sum
+		sourceColumn: Cancelled
+
+	column NetDocument
+		dataType: int64
+		formatString: #,0
+		lineageTag: 76f0b16c-3ea1-4062-8b15-258a609500b1
+		summarizeBy: sum
+		sourceColumn: NetDocument
+
+	column CancelledInvoiceNos
+		dataType: string
+		lineageTag: 8c4e5cf7-ada3-4429-81b5-af83b3a2293b
+		summarizeBy: none
+		sourceColumn: CancelledInvoiceNos
+
+	partition NITC_DocumentsIssued = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents(Text.TrimEnd(pSourceFolder, "\") & "\GST-R1 (NITC-HR) (Jun'26).xlsx"), null, true),
+				    Sheet = Source{[Item="Document Issued",Kind="Sheet"]}[Data],
+				    Indexed = Table.AddIndexColumn(Sheet, "Idx", 0, 1, Int64.Type),
+				    HIdx = List.First(Table.SelectRows(Indexed, each [Column3] = "Sr. No. From")[Idx]),
+				    Data = Table.SelectRows(Indexed, each [Idx] > HIdx and [Column2] <> null and [Column3] <> null),
+				    Filled = Table.FillDown(Data, {"Column1"}),
+				    Kept = Table.SelectColumns(Filled, {"Column1","Column2","Column3","Column4","Column5","Column6","Column7","Column8"}),
+				    Renamed = Table.RenameColumns(Kept, {{"Column1","SectionNo"},{"Column2","DocumentType"},{"Column3","SrNoFrom"},{"Column4","SrNoTo"},{"Column5","TotalNumber"},{"Column6","Cancelled"},{"Column7","NetDocument"},{"Column8","CancelledInvoiceNos"}}),
+				    Typed = Table.TransformColumnTypes(Renamed, {{"SectionNo", Int64.Type},{"DocumentType", type text},{"SrNoFrom", type text},{"SrNoTo", type text},{"TotalNumber", Int64.Type},{"Cancelled", Int64.Type},{"NetDocument", Int64.Type},{"CancelledInvoiceNos", type text}})
+				in
+				    Typed
+

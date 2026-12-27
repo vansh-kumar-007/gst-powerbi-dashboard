@@ -1,0 +1,24 @@
+relationship NI_SalesRegister_to_DimDate
+	fromColumn: NI_SalesRegister.'Doc. Date'
+	toColumn: NI_DimDate.Date
+
+relationship NI_GSTReconMonthly_to_DimDate
+	fromColumn: NI_GSTReconMonthly.Month
+	toColumn: NI_DimDate.Date
+
+relationship NI_RCM_to_DimDate
+	fromColumn: NI_RCM.Date
+	toColumn: NI_DimDate.Date
+
+relationship NITC_Outward_to_DimDate
+	fromColumn: NITC_Outward.InvoiceDate
+	toColumn: NITC_DimDate.Date
+
+relationship NITC_RCM_to_DimDate
+	fromColumn: NITC_RCM.InvoiceDate
+	toColumn: NITC_DimDate.Date
+
+relationship NITC_IRR_to_DimDate
+	fromColumn: NITC_ITCReversalTrend.ReturnMonth
+	toColumn: NITC_DimDate.Date
+

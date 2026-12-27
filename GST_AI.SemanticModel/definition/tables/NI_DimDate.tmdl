@@ -1,0 +1,83 @@
+/// Fiscal year 2025-26 calendar for Needle India (2025-04-01 to 2026-03-31). No relationship to NITC HR.
+table NI_DimDate
+	lineageTag: 16bd987c-068c-434c-b58d-944b219e21ef
+	dataCategory: Time
+
+	/// Daily date key.
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: dd mmm yyyy
+		lineageTag: 796b536f-e28d-4e1d-be19-972bdd604ea7
+		summarizeBy: none
+		sourceColumn: [Date]
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// First day of month.
+	column MonthStart
+		dataType: dateTime
+		formatString: mmm yyyy
+		lineageTag: 9a81e122-49ed-45c8-a0cf-2f572f23130f
+		summarizeBy: none
+		sourceColumn: [MonthStart]
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Short fiscal month label.
+	column MonthLabel
+		dataType: string
+		lineageTag: b34fb855-0474-4951-a724-b50ac7e10bd2
+		summarizeBy: none
+		sourceColumn: [MonthLabel]
+		sortByColumn: FYMonthSort
+
+	column MonthName
+		dataType: string
+		lineageTag: ff88970e-f287-4ec9-8a13-a37a57922f74
+		summarizeBy: none
+		sourceColumn: [MonthName]
+		sortByColumn: FYMonthSort
+
+	column FYMonthSort
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 156f4009-17cf-4759-b9da-f64c072373ec
+		summarizeBy: none
+		sourceColumn: [FYMonthSort]
+
+	column Quarter
+		dataType: string
+		lineageTag: 378b5f89-8b18-4ff9-8c1c-d9e5e81a122a
+		summarizeBy: none
+		sourceColumn: [Quarter]
+
+	column FY
+		dataType: string
+		lineageTag: bcf26d1d-9ac9-4e1d-ad9e-7c530320b584
+		summarizeBy: none
+		sourceColumn: [FY]
+
+	column YearMonthKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: c8576cc6-e0d3-4c9d-9a50-cd4c7a9ebbe7
+		summarizeBy: none
+		sourceColumn: [YearMonthKey]
+
+	partition NI_DimDate = calculated
+		mode: import
+		source =
+				ADDCOLUMNS (
+				    CALENDAR ( DATE ( 2025, 4, 1 ), DATE ( 2026, 3, 31 ) ),
+				    "MonthStart", DATE ( YEAR ( [Date] ), MONTH ( [Date] ), 1 ),
+				    "MonthLabel", FORMAT ( [Date], "mmm'yy" ),
+				    "MonthName", FORMAT ( [Date], "mmmm" ),
+				    "FYMonthSort", IF ( MONTH ( [Date] ) >= 4, MONTH ( [Date] ) - 3, MONTH ( [Date] ) + 9 ),
+				    "Quarter", "Q" & FORMAT ( ROUNDUP ( IF ( MONTH ( [Date] ) >= 4, MONTH ( [Date] ) - 3, MONTH ( [Date] ) + 9 ) / 3, 0 ), "0" ),
+				    "FY", "FY 2025-26",
+				    "YearMonthKey", YEAR ( [Date] ) * 100 + MONTH ( [Date] )
+				)
+

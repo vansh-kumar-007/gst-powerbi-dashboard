@@ -1,0 +1,6 @@
+/// Root folder containing the three source GST Excel workbooks.
+expression pSourceFolder = "c:\Users\vanshkumar\Documents\GST Dashboard\AI_Copy\Source" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 77066660-d9f4-4ed2-9d5c-5a5dfda778de
+
+	annotation PBI_ResultType = Text
+

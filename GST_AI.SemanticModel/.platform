@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "GST_AI"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "1db79c55-f7e1-4f48-9238-eded7412ab2b"
+  }
+}

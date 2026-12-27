@@ -1,0 +1,79 @@
+/// Needle India FY 2025-26 supplier-wise non-RCM ITC register (Capital Goods + Input Goods/Services). Raw vendor spellings preserved.
+table NI_ITCBifurcation
+	lineageTag: d44779cc-6a4a-42c4-a1f7-3ac9406ed768
+
+	column 'ITC Category'
+		dataType: string
+		lineageTag: ca240ec2-11e5-41fe-a316-3e3cb2d00d52
+		summarizeBy: none
+		sourceColumn: ITC Category
+
+	column Particulars
+		dataType: string
+		lineageTag: 8d3516ec-2c35-4141-8c4f-18f93da83541
+		summarizeBy: none
+		sourceColumn: Particulars
+
+	column 'Invoice Value'
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: 6075e068-0c9b-4aff-9f7b-78f977cdd07d
+		summarizeBy: sum
+		sourceColumn: Invoice Value
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column 'Taxable Value'
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: ec67b16a-a68d-483d-b933-1d97ab9c93e2
+		summarizeBy: sum
+		sourceColumn: Taxable Value
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column IGST
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: 96a62bb7-dd9f-40c4-8b18-db123e6dffea
+		summarizeBy: sum
+		sourceColumn: IGST
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column CGST
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: 80bc1693-5954-405e-be00-6093fb23e5f3
+		summarizeBy: sum
+		sourceColumn: CGST
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column SGST
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: 030cfde9-8f05-4f19-bd33-9726387fea95
+		summarizeBy: sum
+		sourceColumn: SGST
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	partition NI_ITCBifurcation = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents(Text.TrimEnd(pSourceFolder, "\") & "\(Needle India) GST-R9 Working Sheet - Copy.xlsx"), null, true),
+				    Sheet = Source{[Item="ITC Bifurcation Sheet",Kind="Sheet"]}[Data],
+				    Indexed = Table.AddIndexColumn(Sheet, "Idx", 0, 1, Int64.Type),
+				    HdrIdxs = Table.SelectRows(Indexed, each Text.Trim(Text.From([Column1] ?? "")) = "Particulars")[Idx],
+				    TotIdxs = Table.SelectRows(Indexed, each Text.Upper(Text.Trim(Text.From([Column1] ?? ""))) = "TOTAL")[Idx],
+				    CG = Table.AddColumn(Table.SelectRows(Indexed, each [Idx] > HdrIdxs{0} and [Idx] < TotIdxs{0} and [Column1] <> null), "ITC Category", each "Capital Goods", type text),
+				    IG = Table.AddColumn(Table.SelectRows(Indexed, each [Idx] > HdrIdxs{1} and [Idx] < TotIdxs{1} and [Column1] <> null), "ITC Category", each "Input Goods/Services", type text),
+				    Combined = Table.Combine({CG, IG}),
+				    Kept = Table.SelectColumns(Combined, {"ITC Category","Column1","Column2","Column3","Column4","Column5","Column6"}),
+				    Renamed = Table.RenameColumns(Kept, {{"Column1","Particulars"},{"Column2","Invoice Value"},{"Column3","Taxable Value"},{"Column4","IGST"},{"Column5","CGST"},{"Column6","SGST"}}),
+				    Typed = Table.TransformColumnTypes(Renamed, {{"ITC Category", type text},{"Particulars", type text},{"Invoice Value", Currency.Type},{"Taxable Value", Currency.Type},{"IGST", Currency.Type},{"CGST", Currency.Type},{"SGST", Currency.Type}})
+				in
+				    Typed
+

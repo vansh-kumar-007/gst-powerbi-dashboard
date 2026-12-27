@@ -1,0 +1,93 @@
+/// Needle India FY 2025-26 Reverse Charge vouchers from RCM Working Sheet (47 rows, 43 distinct voucher numbers).
+table NI_RCM
+	lineageTag: 8fd1d64b-5bfc-4409-b1ff-776c6a5e80d0
+
+	column Month
+		dataType: string
+		lineageTag: 97606b5e-f39a-4267-8733-9e3c9be32209
+		summarizeBy: none
+		sourceColumn: Month
+
+	column 'Party Name'
+		dataType: string
+		lineageTag: 5dc1649a-d1c2-40fc-a277-3699c456d115
+		summarizeBy: none
+		sourceColumn: Party Name
+
+	column 'Expense/Purc. Account'
+		dataType: string
+		lineageTag: 03e59fc5-5a37-47ce-8d32-831a4dd1adc4
+		summarizeBy: none
+		sourceColumn: Expense/Purc. Account
+
+	column 'Voucher No.'
+		dataType: string
+		lineageTag: fb5f562a-0005-4a6a-8aec-4457b9e81a2e
+		summarizeBy: none
+		sourceColumn: Voucher No.
+
+	column Date
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: 0a02960b-9470-4a55-88aa-4254467b1d0e
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Tax %age'
+		dataType: double
+		formatString: 0.00%
+		lineageTag: b2b14c1a-53bd-4b79-b266-5291c9351f91
+		summarizeBy: none
+		sourceColumn: Tax %age
+
+	column 'Taxable Value'
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: 23e1809f-daf0-483c-9837-280a17f44f7f
+		summarizeBy: sum
+		sourceColumn: Taxable Value
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column 'IGST Amt.'
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: 2bc1cf02-b328-4744-8d61-6f04cc39d138
+		summarizeBy: sum
+		sourceColumn: IGST Amt.
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column 'CGST Amt.'
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: 628ceee0-b24a-4396-8d65-43c3191eba0f
+		summarizeBy: sum
+		sourceColumn: CGST Amt.
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column 'SGST Amt.'
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: 46196618-e47c-4e06-a2cc-d703cd534b89
+		summarizeBy: sum
+		sourceColumn: SGST Amt.
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	partition NI_RCM = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents(Text.TrimEnd(pSourceFolder, "\") & "\(Needle India) GST-R9 Working Sheet - Copy.xlsx"), null, true),
+				    Sheet = Source{[Item="RCM Working Sheet",Kind="Sheet"]}[Data],
+				    Promoted = Table.PromoteHeaders(Sheet, [PromoteAllScalars=true]),
+				    Filtered = Table.SelectRows(Promoted, each [Month] <> null and Text.Trim(Text.From([Month])) <> "" and [#"Voucher No."] <> null),
+				    Kept = Table.SelectColumns(Filtered, {"Month","Party Name","Expense/Purc. Account","Voucher No.","Date","Tax %age","Taxable Value","IGST Amt.","CGST Amt.","SGST Amt."}),
+				    Typed = Table.TransformColumnTypes(Kept, {{"Month", type text},{"Party Name", type text},{"Expense/Purc. Account", type text},{"Voucher No.", type text},{"Date", type date},{"Tax %age", type number},{"Taxable Value", Currency.Type},{"IGST Amt.", Currency.Type},{"CGST Amt.", Currency.Type},{"SGST Amt.", Currency.Type}}, "en-IN")
+				in
+				    Typed
+

@@ -1,0 +1,100 @@
+/// NITC HR June 2026 Reverse Charge voucher lines from GSTR-3B RCM Summary (64 rows, 40 distinct invoice nos.; avoids duplicate GSTR-1 copy).
+table NITC_RCM
+	lineageTag: e63a9bbc-9a87-4f41-a6fd-28abb506971f
+
+	column SNo
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 12ab4fa8-85ec-4cdd-a38e-8c1b709dcd9d
+		summarizeBy: none
+		sourceColumn: SNo
+
+	column PartyName
+		dataType: string
+		lineageTag: 84a08b9d-bc0d-4aa2-b905-ba063201ab6d
+		summarizeBy: none
+		sourceColumn: PartyName
+
+	column Description
+		dataType: string
+		lineageTag: b9c082b5-b905-4c64-9634-a09cbe086530
+		summarizeBy: none
+		sourceColumn: Description
+
+	column InvoiceNo
+		dataType: string
+		lineageTag: 20864827-91e9-4ca3-a1c8-b413d0aedba3
+		summarizeBy: none
+		sourceColumn: InvoiceNo
+
+	column InvoiceDate
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: ef623ed5-757b-43cf-b540-5a3e110938a4
+		summarizeBy: none
+		sourceColumn: InvoiceDate
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column TaxRate
+		dataType: double
+		formatString: 0.00%
+		lineageTag: 97272a69-aa23-45d3-8c40-721b3911ce78
+		summarizeBy: none
+		sourceColumn: TaxRate
+
+	column TaxableAmt
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: f364951b-d064-486c-9ec0-ad9b1236ff1a
+		summarizeBy: sum
+		sourceColumn: TaxableAmt
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column IGST
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: 96b48192-82b0-472f-9afe-0c7d562e5861
+		summarizeBy: sum
+		sourceColumn: IGST
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column CGST
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: 8bd89f79-3dee-4f77-a7b3-f43a306ab9a6
+		summarizeBy: sum
+		sourceColumn: CGST
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column SGST
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: 5c51fb8e-6d0b-483c-8964-42d21ca466b0
+		summarizeBy: sum
+		sourceColumn: SGST
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	partition NITC_RCM = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents(Text.TrimEnd(pSourceFolder, "\") & "\GSTR-3B (NITC-HR) (Jun'26).xlsx"), null, true),
+				    Sheet = Source{[Item="RCM Summary",Kind="Sheet"]}[Data],
+				    Indexed = Table.AddIndexColumn(Sheet, "Idx", 0, 1, Int64.Type),
+				    HIdx = List.First(Table.SelectRows(Indexed, each [Column1] = "S NO.")[Idx]),
+				    Data = Table.SelectRows(Indexed, each [Idx] > HIdx and [Column1] <> null and Text.Upper(Text.From([Column1])) <> "TOTAL"),
+				    Kept = Table.SelectColumns(Data, {"Column1","Column2","Column3","Column4","Column5","Column6","Column7","Column8","Column9","Column10"}),
+				    Renamed = Table.RenameColumns(Kept, {{"Column1","SNo"},{"Column2","PartyName"},{"Column3","Description"},{"Column4","InvoiceNo"},{"Column5","InvoiceDate"},{"Column6","RatePct"},{"Column7","TaxableAmt"},{"Column8","IGST"},{"Column9","CGST"},{"Column10","SGST"}}),
+				    WithRate = Table.AddColumn(Renamed, "TaxRate", each Number.From([RatePct]) / 100, type number),
+				    DropPct = Table.RemoveColumns(WithRate, {"RatePct"}),
+				    Ordered = Table.SelectColumns(DropPct, {"SNo","PartyName","Description","InvoiceNo","InvoiceDate","TaxRate","TaxableAmt","IGST","CGST","SGST"}),
+				    Typed = Table.TransformColumnTypes(Ordered, {{"SNo", Int64.Type},{"PartyName", type text},{"Description", type text},{"InvoiceNo", type text},{"InvoiceDate", type date},{"TaxRate", type number},{"TaxableAmt", Currency.Type},{"IGST", Currency.Type},{"CGST", Currency.Type},{"SGST", Currency.Type}}, "en-IN")
+				in
+				    Typed
+

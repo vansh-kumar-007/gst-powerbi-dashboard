@@ -1,0 +1,266 @@
+/// NITC HR June 2026 outward supplies from GSTR-1 detail tabs (75 lines, 70 distinct invoices; EXPWOP multi-rate continuations flagged).
+table NITC_Outward
+	lineageTag: 3807c4aa-6f44-46ba-a76d-77fbff30a57c
+
+	column SupplyCategory
+		dataType: string
+		lineageTag: f284143a-e797-4aa7-b5da-f4cfc0d3b3a5
+		summarizeBy: none
+		sourceColumn: SupplyCategory
+
+	column 'Sales Type'
+		dataType: string
+		lineageTag: 5f37e058-c8e5-4970-b0ed-cc95a48817a1
+		summarizeBy: none
+		sourceColumn: Sales Type
+
+	column InvoiceNo
+		dataType: string
+		lineageTag: 1ef47c7a-a31a-4c0c-9422-7bfec8e5d57d
+		summarizeBy: none
+		sourceColumn: InvoiceNo
+
+	column InvoiceDate
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: dcfba3bb-14e2-4b21-997f-763d448862aa
+		summarizeBy: none
+		sourceColumn: InvoiceDate
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column IsContinuationRow
+		dataType: boolean
+		lineageTag: 2ea9bef7-a78f-4ff0-ae01-63d51b90b4ce
+		summarizeBy: none
+		sourceColumn: IsContinuationRow
+
+	column Party
+		dataType: string
+		lineageTag: d8ea5b09-fc8e-4d2f-a539-0b56c543698b
+		summarizeBy: none
+		sourceColumn: Party
+
+	column GSTIN
+		dataType: string
+		lineageTag: b0534fa8-0060-4915-a34a-af856102e12a
+		summarizeBy: none
+		sourceColumn: GSTIN
+
+	column POS
+		dataType: string
+		lineageTag: 1fb6b7a1-c93d-4ebf-9133-e614465e7ff3
+		summarizeBy: none
+		sourceColumn: POS
+
+	column PortCode
+		dataType: string
+		lineageTag: 79865050-f641-44a4-bce0-8b69bc73dc59
+		summarizeBy: none
+		sourceColumn: PortCode
+
+	column ShippingBillNo
+		dataType: string
+		lineageTag: 20ecc119-92e2-4c55-99e8-5cba91111958
+		summarizeBy: none
+		sourceColumn: ShippingBillNo
+
+	column Rate
+		dataType: double
+		formatString: 0.00%
+		lineageTag: 73accd72-02ae-4c1d-97b3-7278c9c39d6e
+		summarizeBy: none
+		sourceColumn: Rate
+
+	column InvoiceValue
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: 9511a0d4-1b4d-4087-a005-8790977ffcfc
+		summarizeBy: sum
+		sourceColumn: InvoiceValue
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column 'Taxable Value'
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: 6ee71ccf-3a43-4c65-84da-ba25a2e9f20a
+		summarizeBy: sum
+		sourceColumn: Taxable Value
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column ShippingClearing
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: 6c5b30e9-74e4-48e3-a622-570372991981
+		summarizeBy: sum
+		sourceColumn: ShippingClearing
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column IGST
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: fde7e618-197c-44f0-a86d-6ddd16f6c5ef
+		summarizeBy: sum
+		sourceColumn: IGST
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column CGST
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: 045cf550-1cc8-426e-ac2f-34e68385fd6e
+		summarizeBy: sum
+		sourceColumn: CGST
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column SGST
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: f77c079a-5ae7-474c-a336-dc25ba0ba6aa
+		summarizeBy: sum
+		sourceColumn: SGST
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column Cess
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: 9202f2ce-b9b2-4eb2-a6fb-587cf15db25f
+		summarizeBy: sum
+		sourceColumn: Cess
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column PortalTaxable
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: 1117bb99-2c41-44c6-ae33-da9c82b4b5b6
+		summarizeBy: sum
+		sourceColumn: PortalTaxable
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column PortalDiff
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: 9e9d218f-b0c8-4735-b1b8-4e71c24c6f20
+		summarizeBy: sum
+		sourceColumn: PortalDiff
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column VarianceRemark
+		dataType: string
+		lineageTag: a6590ab5-b245-4c61-9d01-cef9f02930ab
+		summarizeBy: none
+		sourceColumn: VarianceRemark
+
+	partition NITC_Outward = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents(Text.TrimEnd(pSourceFolder, "\") & "\GST-R1 (NITC-HR) (Jun'26).xlsx"), null, true),
+				    // 4A - B2B Regular
+				    S4A = Source{[Item="4A - B2B Regular",Kind="Sheet"]}[Data],
+				    I4A = Table.AddIndexColumn(S4A, "Idx", 0, 1, Int64.Type),
+				    H4A = List.First(Table.SelectRows(I4A, each [Column3] = "Invoice Number")[Idx]),
+				    R4A = Table.SelectRows(I4A, each [Idx] > H4A and [Column1] <> null and [Column4] <> "Totals"),
+				    Gf = (r as record, k as text) => Record.FieldOrDefault(r, k, null),
+				    T4A = Table.FromRecords(List.Transform(Table.ToRecords(R4A), (r) => [
+				        SupplyCategory="B2B", #"Sales Type"="B2B", InvoiceNo=Text.From(Gf(r,"Column3")),
+				        InvoiceDate=Date.From(Gf(r,"Column4")), IsContinuationRow=false,
+				        Party=Text.From(Gf(r,"Column2")), GSTIN=Text.From(Gf(r,"Column1")), POS=Text.From(Gf(r,"Column6")),
+				        PortCode=null, ShippingBillNo=null, Rate=Number.From(Gf(r,"Column11") ?? 0),
+				        InvoiceValue=Number.From(Gf(r,"Column5") ?? 0), #"Taxable Value"=Number.From(Gf(r,"Column12") ?? 0),
+				        ShippingClearing=0, IGST=Number.From(Gf(r,"Column13") ?? 0), CGST=Number.From(Gf(r,"Column14") ?? 0),
+				        SGST=Number.From(Gf(r,"Column15") ?? 0), Cess=Number.From(Gf(r,"Column16") ?? 0),
+				        PortalTaxable=Number.From(Gf(r,"Column19") ?? 0), PortalDiff=Number.From(Gf(r,"Column24") ?? 0),
+				        VarianceRemark=null
+				    ])),
+				
+				    // EXPWP
+				    SEWP = Source{[Item="EXPWP",Kind="Sheet"]}[Data],
+				    IEWP = Table.AddIndexColumn(SEWP, "Idx", 0, 1, Int64.Type),
+				    HEWP = List.First(Table.SelectRows(IEWP, each [Column2] = "Invoice Number")[Idx]),
+				    REWP = Table.SelectRows(IEWP, each [Idx] > HEWP and [Column1] = "WPAY"),
+				    TEWP = Table.FromRecords(List.Transform(Table.ToRecords(REWP), (r) => [
+				        SupplyCategory="EXPWP", #"Sales Type"="Exports", InvoiceNo=Text.From(Gf(r,"Column2")),
+				        InvoiceDate=Date.From(Gf(r,"Column3")), IsContinuationRow=false,
+				        Party="Export (WPAY)", GSTIN=null, POS="96-Foreign Country",
+				        PortCode=Text.From(Gf(r,"Column5")), ShippingBillNo=Text.From(Gf(r,"Column6")), Rate=Number.From(Gf(r,"Column8") ?? 0),
+				        InvoiceValue=Number.From(Gf(r,"Column4") ?? 0), #"Taxable Value"=Number.From(Gf(r,"Column9") ?? 0),
+				        ShippingClearing=0, IGST=Number.From(Gf(r,"Column10") ?? 0), CGST=0, SGST=0, Cess=Number.From(Gf(r,"Column11") ?? 0),
+				        PortalTaxable=Number.From(Gf(r,"Column13") ?? 0), PortalDiff=Number.From(Gf(r,"Column16") ?? 0),
+				        VarianceRemark=if Gf(r,"Column18") = null then null else Text.From(Gf(r,"Column18"))
+				    ])),
+				
+				    // EXPWOP (multi-rate continuation rows where Column2 is null)
+				    SEWOP = Source{[Item="EXPWOP",Kind="Sheet"]}[Data],
+				    IEWOP = Table.AddIndexColumn(SEWOP, "Idx", 0, 1, Int64.Type),
+				    HEWOP = List.First(Table.SelectRows(IEWOP, each [Column2] = "Invoice Number")[Idx]),
+				    TEWOP_Idx = List.First(Table.SelectRows(IEWOP, each [Column3] = "Totals")[Idx]),
+				    REWOP0 = Table.SelectRows(IEWOP, each [Idx] > HEWOP and [Idx] < TEWOP_Idx and [Column9] <> null),
+				    REWOP1 = Table.AddColumn(REWOP0, "IsCont", each [Column2] = null, type logical),
+				    REWOP2 = Table.FillDown(REWOP1, {"Column1","Column2","Column3","Column5","Column6"}),
+				    TEWOP = Table.FromRecords(List.Transform(Table.ToRecords(REWOP2), (r) => [
+				        SupplyCategory="EXPWOP", #"Sales Type"="Exports", InvoiceNo=Text.From(Gf(r,"Column2")),
+				        InvoiceDate=Date.From(Gf(r,"Column3")), IsContinuationRow=r[IsCont],
+				        Party="Export (WOPAY)", GSTIN=null, POS="96-Foreign Country",
+				        PortCode=Text.From(Gf(r,"Column5")), ShippingBillNo=Text.From(Gf(r,"Column6")), Rate=Number.From(Gf(r,"Column8") ?? 0),
+				        InvoiceValue=Number.From(Gf(r,"Column4") ?? 0), #"Taxable Value"=Number.From(Gf(r,"Column9") ?? 0),
+				        ShippingClearing=Number.From(Gf(r,"Column10") ?? 0), IGST=Number.From(Gf(r,"Column11") ?? 0), CGST=0, SGST=0, Cess=Number.From(Gf(r,"Column12") ?? 0),
+				        PortalTaxable=Number.From(Gf(r,"Column14") ?? 0), PortalDiff=Number.From(Gf(r,"Column16") ?? 0),
+				        VarianceRemark=if Gf(r,"Column17") = null then null else Text.From(Gf(r,"Column17"))
+				    ])),
+				
+				    // B2C (Small) Details-7
+				    SB2C = Source{[Item="B2C (Small) Details-7",Kind="Sheet"]}[Data],
+				    B2C_POS = Table.AddColumn(SB2C, "POSCtx", each if Text.StartsWith(Text.From([Column1] ?? ""), "POS Tin Digit") then Text.Trim(Text.AfterDelimiter(Text.From([Column1]), ":")) else null),
+				    B2C_Rate = Table.AddColumn(B2C_POS, "RateCtx", each if Text.StartsWith(Text.From([Column6] ?? ""), "Rate") then Number.From(Text.Trim(Text.Replace(Text.AfterDelimiter(Text.From([Column6]), ":"), "%", ""))) / 100 else null),
+				    B2C_Fill = Table.FillDown(B2C_Rate, {"POSCtx","RateCtx"}),
+				    RB2C = Table.SelectRows(B2C_Fill, each [Column2] <> null and [Column2] <> "Vch. No." and [Column3] <> null and [Column5] <> null),
+				    TB2C = Table.FromRecords(List.Transform(Table.ToRecords(RB2C), (r) => [
+				        SupplyCategory="B2CS", #"Sales Type"="B2C", InvoiceNo=Text.From(r[Column2]),
+				        InvoiceDate=Date.FromText(Text.From(r[Column1]), "en-IN"), IsContinuationRow=false,
+				        Party=Text.From(r[Column3]), GSTIN=null, POS=r[POSCtx],
+				        PortCode=null, ShippingBillNo=null, Rate=r[RateCtx],
+				        InvoiceValue=Number.From(r[Column5]) + Number.From(r[Column10] ?? 0), #"Taxable Value"=Number.From(r[Column5]),
+				        ShippingClearing=0, IGST=Number.From(r[Column6] ?? 0), CGST=Number.From(r[Column7] ?? 0),
+				        SGST=Number.From(r[Column8] ?? 0), Cess=Number.From(r[Column9] ?? 0),
+				        PortalTaxable=Number.From(r[Column5]), PortalDiff=0,
+				        VarianceRemark=null
+				    ])),
+				
+				    // Exempt detail rows (Nil Rated, Exampted, Non-GST)
+				    SEX = Source{[Item="Nil Rated, Exampted, Non-GST",Kind="Sheet"]}[Data],
+				    IEX = Table.AddIndexColumn(SEX, "Idx", 0, 1, Int64.Type),
+				    EX_Start = List.First(Table.SelectRows(IEX, each [Column1] = "Total")[Idx]),
+				    REX = Table.SelectRows(IEX, each [Idx] > EX_Start and [Column2] <> null and [Column1] <> null),
+				    TEX = Table.FromRecords(List.Transform(Table.ToRecords(REX), (r) => [
+				        SupplyCategory="Exempt", #"Sales Type"="Exempt", InvoiceNo=Text.From(r[Column2]),
+				        InvoiceDate=Date.From(r[Column4]), IsContinuationRow=false,
+				        Party=Text.From(r[Column1]), GSTIN=null, POS=null,
+				        PortCode=null, ShippingBillNo=null, Rate=0,
+				        InvoiceValue=Number.From(r[Column3]), #"Taxable Value"=Number.From(r[Column3]),
+				        ShippingClearing=0, IGST=0, CGST=0, SGST=0, Cess=0,
+				        PortalTaxable=Number.From(r[Column3]), PortalDiff=0,
+				        VarianceRemark=null
+				    ])),
+				
+				    Combined = Table.Combine({T4A, TEWP, TEWOP, TB2C, TEX}),
+				    Typed = Table.TransformColumnTypes(Combined, {
+				        {"SupplyCategory", type text},{"Sales Type", type text},{"InvoiceNo", type text},
+				        {"InvoiceDate", type date},{"IsContinuationRow", type logical},{"Party", type text},
+				        {"GSTIN", type text},{"POS", type text},{"PortCode", type text},{"ShippingBillNo", type text},
+				        {"Rate", type number},{"InvoiceValue", Currency.Type},{"Taxable Value", Currency.Type},
+				        {"ShippingClearing", Currency.Type},{"IGST", Currency.Type},{"CGST", Currency.Type},
+				        {"SGST", Currency.Type},{"Cess", Currency.Type},{"PortalTaxable", Currency.Type},
+				        {"PortalDiff", Currency.Type},{"VarianceRemark", type text}
+				    })
+				in
+				    Typed
+

@@ -1,0 +1,132 @@
+/// NITC HR June 2026 GSTR-2B inward documents (641 rows: 605 B2B, 30 B2B-CDNR, 6 IMPG). 3 blank supplier names in raw Excel preserved (GSTIN 07ABBFB5276H1ZG).
+table NITC_GSTR2B
+	lineageTag: aba3ef61-cc19-457e-8989-cde27aab8d93
+
+	column GSTIN
+		dataType: string
+		lineageTag: e87587a0-9dc9-4698-82a0-4a09b0f4f772
+		summarizeBy: none
+		sourceColumn: GSTIN
+
+	column Category
+		dataType: string
+		lineageTag: 0d3a3557-d1fd-4373-9069-3f22fd422a53
+		summarizeBy: none
+		sourceColumn: Category
+
+	column SupplierName
+		dataType: string
+		lineageTag: a9ba5a19-c16f-4dfd-9eb5-03953cf6e8ec
+		summarizeBy: none
+		sourceColumn: SupplierName
+
+	column InvoiceNo
+		dataType: string
+		lineageTag: d5b85472-3320-4d45-b2f1-b1e026751497
+		summarizeBy: none
+		sourceColumn: InvoiceNo
+
+	column InvoiceType
+		dataType: string
+		lineageTag: d8cf3032-440f-4ded-9807-ea9608eacd90
+		summarizeBy: none
+		sourceColumn: InvoiceType
+
+	column InvoiceDate
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: ee4142f0-8b69-4559-8739-b3c1ba7769ad
+		summarizeBy: none
+		sourceColumn: InvoiceDate
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column InvoiceValue
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: 2224b94e-05a5-4bd5-98c4-b481209df2c3
+		summarizeBy: sum
+		sourceColumn: InvoiceValue
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column TaxableValue
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: c33746da-9ec7-4310-bcfe-245fa9889a20
+		summarizeBy: sum
+		sourceColumn: TaxableValue
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column IGST
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: 01fdb80b-712c-4903-8700-83d239f160ec
+		summarizeBy: sum
+		sourceColumn: IGST
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column CGST
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: bf44a47d-6eab-42c3-810a-323246532f09
+		summarizeBy: sum
+		sourceColumn: CGST
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column SGST
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: a04580a9-8cbf-466c-83e6-a3aacd7a36a3
+		summarizeBy: sum
+		sourceColumn: SGST
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column FilingPeriod
+		dataType: string
+		lineageTag: 70168f94-bc46-4a9a-9319-0f129b252707
+		summarizeBy: none
+		sourceColumn: FilingPeriod
+
+	column FilingDate
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: 9d4a8ee2-ccab-4513-a4a3-11d974dea141
+		summarizeBy: none
+		sourceColumn: FilingDate
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column ITCBucket
+		dataType: string
+		lineageTag: 930f2268-53ec-484f-a188-e9b1020d0134
+		summarizeBy: none
+		sourceColumn: ITCBucket
+
+	partition NITC_GSTR2B = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents(Text.TrimEnd(pSourceFolder, "\") & "\GSTR-3B (NITC-HR) (Jun'26).xlsx"), null, true),
+				    Sheet = Source{[Item="ITC as per GSTR-2B",Kind="Sheet"]}[Data],
+				    Indexed = Table.AddIndexColumn(Sheet, "Idx", 0, 1, Int64.Type),
+				    HIdx = List.First(Table.SelectRows(Indexed, each [Column4] = "Invoice number")[Idx]),
+				    Data = Table.SelectRows(Indexed, each [Idx] > HIdx and [Column1] <> null and Text.Trim(Text.From([Column1])) <> ""),
+				    Kept = Table.SelectColumns(Data, {"Column1","Column2","Column3","Column4","Column5","Column6","Column7","Column8","Column9","Column10","Column11","Column12","Column13","Column14"}),
+				    Renamed = Table.RenameColumns(Kept, {
+				        {"Column1","GSTIN"},{"Column2","Category"},{"Column3","SupplierName"},
+				        {"Column4","InvoiceNo"},{"Column5","InvoiceType"},{"Column6","InvoiceDate"},
+				        {"Column7","InvoiceValue"},{"Column8","TaxableValue"},
+				        {"Column9","IGST"},{"Column10","CGST"},{"Column11","SGST"},
+				        {"Column12","FilingPeriod"},{"Column13","FilingDate"},{"Column14","ITCBucket"}
+				    }),
+				    CleanNBSP = Table.TransformColumns(Renamed, {{"ITCBucket", each if _ = null then null else Text.Trim(Text.Replace(Text.From(_), Character.FromNumber(160), " ")), type text}}),
+				    TypedDates = Table.TransformColumnTypes(CleanNBSP, {{"InvoiceDate", type date},{"FilingDate", type date}}, "en-IN"),
+				    Typed = Table.TransformColumnTypes(TypedDates, {{"GSTIN", type text},{"Category", type text},{"SupplierName", type text},{"InvoiceNo", type text},{"InvoiceType", type text},{"InvoiceValue", Currency.Type},{"TaxableValue", Currency.Type},{"IGST", Currency.Type},{"CGST", Currency.Type},{"SGST", Currency.Type},{"FilingPeriod", type text},{"ITCBucket", type text}})
+				in
+				    Typed
+

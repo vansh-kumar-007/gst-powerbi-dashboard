@@ -1,0 +1,550 @@
+/// Measure container for Needle India (FY 2025-26). Strictly separated from NITC HR.
+table _Measures_NI
+	lineageTag: d9c131a0-1425-4048-92f6-a356e0a6605a
+
+	/// Full FY 2025-26 taxable sales from NI_SalesRegister.
+	measure 'NI Total Sales' = SUM ( 'NI_SalesRegister'[Taxable Value] )
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		displayFolder: Sales
+		lineageTag: de414879-6e88-4a32-95ab-c04f72336564
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	/// Cr/L/₹ formatted string for KPI cards.
+	measure 'NI Total Sales (Display)' =
+			VAR _v = [NI Total Sales]
+			VAR _abs = ABS ( _v )
+			VAR _sign = IF ( _v < 0, "-", "" )
+			RETURN
+			    IF (
+			        ISBLANK ( _v ),
+			        BLANK (),
+			        SWITCH (
+			            TRUE (),
+			            _abs >= 10000000, _sign & "₹ " & FORMAT ( _abs / 10000000, "#,0.00" ) & " Cr",
+			            _abs >= 100000, _sign & "₹ " & FORMAT ( _abs / 100000, "#,0.00" ) & " L",
+			            _sign & "₹ " & FORMAT ( _abs, "#,0.00" )
+			        )
+			    )
+		displayFolder: Sales
+		lineageTag: 53d9944c-ba01-4d0b-80cb-a77dbfc6af48
+
+	/// Taxable sales in Crores for chart axes/labels.
+	measure 'NI Total Sales (Cr)' = DIVIDE ( [NI Total Sales], 10000000 )
+		formatString: """₹""\ #,0.00"" Cr"";-""₹""\ #,0.00"" Cr"";""₹""\ 0.00"" Cr"""
+		displayFolder: Sales
+		lineageTag: 6cb34af2-b229-48b1-916c-ed884003bce7
+
+	/// Taxable sales in Lakhs for chart axes/labels.
+	measure 'NI Total Sales (L)' = DIVIDE ( [NI Total Sales], 100000 )
+		formatString: """₹""\ #,0.00"" L"";-""₹""\ #,0.00"" L"";""₹""\ 0.00"" L"""
+		displayFolder: Sales
+		lineageTag: f6b47575-f866-4fba-98ff-2dbec134d258
+
+	/// Full output GST (IGST+CGST+SGST) from NI_SalesRegister.
+	measure 'NI Total Tax' = SUM ( 'NI_SalesRegister'[IGST] ) + SUM ( 'NI_SalesRegister'[CGST] ) + SUM ( 'NI_SalesRegister'[SGST] )
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		displayFolder: Sales
+		lineageTag: 74babac9-79e7-4da6-954f-1c9f39487121
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	/// Cr/L/₹ formatted output tax for KPI cards.
+	measure 'NI Total Tax (Display)' =
+			VAR _v = [NI Total Tax]
+			VAR _abs = ABS ( _v )
+			VAR _sign = IF ( _v < 0, "-", "" )
+			RETURN
+			    IF (
+			        ISBLANK ( _v ),
+			        BLANK (),
+			        SWITCH (
+			            TRUE (),
+			            _abs >= 10000000, _sign & "₹ " & FORMAT ( _abs / 10000000, "#,0.00" ) & " Cr",
+			            _abs >= 100000, _sign & "₹ " & FORMAT ( _abs / 100000, "#,0.00" ) & " L",
+			            _sign & "₹ " & FORMAT ( _abs, "#,0.00" )
+			        )
+			    )
+		displayFolder: Sales
+		lineageTag: 320278c7-c2cd-40c0-b5f2-62f589476cb9
+
+	/// Output tax in Lakhs for charts.
+	measure 'NI Total Tax (L)' = DIVIDE ( [NI Total Tax], 100000 )
+		formatString: """₹""\ #,0.00"" L"";-""₹""\ #,0.00"" L"";""₹""\ 0.00"" L"""
+		displayFolder: Sales
+		lineageTag: 94e785c6-9770-4df2-a7fc-ecba9e8246ea
+
+	/// Total invoice value incl. tax and rounding from NI_SalesRegister.
+	measure 'NI Invoice Value' = SUM ( 'NI_SalesRegister'[Invoice Value] )
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		displayFolder: Sales
+		lineageTag: e6839e5d-a2d2-461f-8437-4ebd2b286d47
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	/// Count of register lines (68; NDLI/001/25-26 spans 3 tax-rate rows).
+	measure 'NI Line Count' = COUNTROWS ( 'NI_SalesRegister' )
+		formatString: #,0
+		displayFolder: Sales
+		lineageTag: eeb9c73a-c112-4de8-9fe4-0e610c3c8160
+
+	/// Count of unique document numbers (66).
+	measure 'NI Distinct Docs' = DISTINCTCOUNT ( 'NI_SalesRegister'[Doc. No.] )
+		formatString: #,0
+		displayFolder: Sales
+		lineageTag: 4ba15200-7334-4416-b08e-18a388d49e65
+
+	/// Books taxable sales from Sales Reconciliation Table 1.
+	measure 'NI Recon Books Taxable' = CALCULATE ( SUM ( 'NI_SalesReconSummary'[Taxable Amt] ), 'NI_SalesReconSummary'[Description] = "Books" )
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		displayFolder: Reconciliation
+		lineageTag: a7755b5e-87d3-4bcf-adeb-fba28e5a633a
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	/// Books total output tax from Sales Reconciliation Table 1.
+	measure 'NI Recon Books Tax' = CALCULATE ( SUM ( 'NI_SalesReconSummary'[IGST Amt] ) + SUM ( 'NI_SalesReconSummary'[CGST Amt] ) + SUM ( 'NI_SalesReconSummary'[SGST Amt] ), 'NI_SalesReconSummary'[Description] = "Books" )
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		displayFolder: Reconciliation
+		lineageTag: 449bf7c9-9ee0-4580-b153-3680e673dcbb
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	/// GSTR-1 total output tax from Sales Reconciliation Table 1.
+	measure 'NI Recon GSTR1 Tax' = CALCULATE ( SUM ( 'NI_SalesReconSummary'[IGST Amt] ) + SUM ( 'NI_SalesReconSummary'[CGST Amt] ) + SUM ( 'NI_SalesReconSummary'[SGST Amt] ), 'NI_SalesReconSummary'[Description] = "GSTR-1" )
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		displayFolder: Reconciliation
+		lineageTag: 64f41533-48ce-41ad-8ee9-82128c8d0eb5
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	/// GSTR-3B total output tax from Sales Reconciliation Table 1.
+	measure 'NI Recon GSTR3B Tax' = CALCULATE ( SUM ( 'NI_SalesReconSummary'[IGST Amt] ) + SUM ( 'NI_SalesReconSummary'[CGST Amt] ) + SUM ( 'NI_SalesReconSummary'[SGST Amt] ), 'NI_SalesReconSummary'[Description] = "GSTR-3B" )
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		displayFolder: Reconciliation
+		lineageTag: b7eee501-9368-4450-a3f0-b18b4fd816d8
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	/// Books minus GSTR-1 IGST (-0.03; to be verified).
+	measure 'NI Recon Books vs GSTR1 IGST Diff' = CALCULATE ( SUM ( 'NI_SalesReconSummary'[IGST Amt] ), 'NI_SalesReconSummary'[Description] = "Books" ) - CALCULATE ( SUM ( 'NI_SalesReconSummary'[IGST Amt] ), 'NI_SalesReconSummary'[Description] = "GSTR-1" )
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		displayFolder: Reconciliation
+		lineageTag: 9c298d62-d232-4898-b82e-31b5bd9c81ea
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	/// Books minus GSTR-3B IGST (-0.03; to be verified).
+	measure 'NI Recon Books vs GSTR3B IGST Diff' = CALCULATE ( SUM ( 'NI_SalesReconSummary'[IGST Amt] ), 'NI_SalesReconSummary'[Description] = "Books" ) - CALCULATE ( SUM ( 'NI_SalesReconSummary'[IGST Amt] ), 'NI_SalesReconSummary'[Description] = "GSTR-3B" )
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		displayFolder: Reconciliation
+		lineageTag: 9f60fd0e-57cf-41b4-931d-72dd798e0a2f
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	/// Taxable value from Sales Reconciliation Table 2.
+	measure 'NI Slab Taxable' = SUM ( 'NI_SalesSlabMix'[Taxable Amt] )
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		displayFolder: Sales
+		lineageTag: f4f048b8-4d1c-448e-a796-05fea0d99e3a
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	/// Total tax from Sales Reconciliation Table 2.
+	measure 'NI Slab Total Tax' = SUM ( 'NI_SalesSlabMix'[IGST Amt] ) + SUM ( 'NI_SalesSlabMix'[CGST Amt] ) + SUM ( 'NI_SalesSlabMix'[SGST Amt] )
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		displayFolder: Sales
+		lineageTag: 5a3ecc97-2f72-41da-93da-c6571581d7df
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	/// Opening ITC balance as per Busy books.
+	measure 'NI Opening Bal Books' = SUM ( 'NI_GSTReconOpening'[Busy Total] )
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		displayFolder: ITC Reconciliation
+		lineageTag: 58199162-cca6-4b61-bfcc-933d273ce869
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	/// Opening ITC balance as per GSTR-3B.
+	measure 'NI Opening Bal 3B' = SUM ( 'NI_GSTReconOpening'[3B Total] )
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		displayFolder: ITC Reconciliation
+		lineageTag: fb6b668a-c4bb-4583-ad1e-d42f72c50b59
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	/// Opening ITC balance difference (Busy - GSTR-3B = +39,401.89).
+	measure 'NI Opening Bal Gap' = [NI Opening Bal Books] - [NI Opening Bal 3B]
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		displayFolder: ITC Reconciliation
+		lineageTag: 73f9c8a7-2c3e-4970-8072-67e126f8c8f2
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	/// Total monthly ITC input per Busy (incl. RCM).
+	measure 'NI Busy ITC Input' = SUM ( 'NI_GSTReconMonthly'[Input Busy Total] )
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		displayFolder: ITC Reconciliation
+		lineageTag: b47d34c0-c025-432e-813f-cc12af0efe95
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	/// Busy ITC input in Lakhs.
+	measure 'NI Busy ITC Input (L)' = DIVIDE ( [NI Busy ITC Input], 100000 )
+		formatString: """₹""\ #,0.00"" L"";-""₹""\ #,0.00"" L"";""₹""\ 0.00"" L"""
+		displayFolder: ITC Reconciliation
+		lineageTag: f6769d08-f486-4383-829d-3e0282f2392c
+
+	/// Total monthly ITC input per GSTR-3B (incl. RCM).
+	measure 'NI 3B ITC Input' = SUM ( 'NI_GSTReconMonthly'[Input 3B Total] )
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		displayFolder: ITC Reconciliation
+		lineageTag: 9b1ce093-4f0e-490e-8cb9-992867e70d39
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	/// GSTR-3B ITC input in Lakhs.
+	measure 'NI 3B ITC Input (L)' = DIVIDE ( [NI 3B ITC Input], 100000 )
+		formatString: """₹""\ #,0.00"" L"";-""₹""\ #,0.00"" L"";""₹""\ 0.00"" L"""
+		displayFolder: ITC Reconciliation
+		lineageTag: 8f2b2f6d-d9ed-4317-bfb5-3108d886c2ea
+
+	/// Monthly ITC input variance (Busy - GSTR-3B = -16,095.48).
+	measure 'NI Input Gap (Busy - 3B)' = [NI Busy ITC Input] - [NI 3B ITC Input]
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		displayFolder: ITC Reconciliation
+		lineageTag: f377ef4a-18dc-475b-afaa-ff84fb1c529b
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	/// Cr/L/₹ formatted Input Gap.
+	measure 'NI Input Gap (Display)' =
+			VAR _v = [NI Input Gap (Busy - 3B)]
+			VAR _abs = ABS ( _v )
+			VAR _sign = IF ( _v < 0, "-", "" )
+			RETURN
+			    IF (
+			        ISBLANK ( _v ),
+			        BLANK (),
+			        SWITCH (
+			            TRUE (),
+			            _abs >= 10000000, _sign & "₹ " & FORMAT ( _abs / 10000000, "#,0.00" ) & " Cr",
+			            _abs >= 100000, _sign & "₹ " & FORMAT ( _abs / 100000, "#,0.00" ) & " L",
+			            _sign & "₹ " & FORMAT ( _abs, "#,0.00" )
+			        )
+			    )
+		displayFolder: ITC Reconciliation
+		lineageTag: 791066c8-045b-432f-ae83-a81bad31eb30
+
+	/// Total monthly output tax per Busy (incl. RCM).
+	measure 'NI Busy Output Tax' = SUM ( 'NI_GSTReconMonthly'[Output Busy Total] )
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		displayFolder: ITC Reconciliation
+		lineageTag: 419ce9dc-4ce8-4194-bffe-0509f82fee81
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	/// Total monthly output tax per GSTR-3B.
+	measure 'NI 3B Output Tax' = SUM ( 'NI_GSTReconMonthly'[Output 3B Total] )
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		displayFolder: ITC Reconciliation
+		lineageTag: 5e3226b6-3453-4846-8d7a-1a03ebfbd6bb
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	/// Busy minus GSTR-3B output tax (+1.69).
+	measure 'NI Output Gap (Busy - 3B)' = [NI Busy Output Tax] - [NI 3B Output Tax]
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		displayFolder: ITC Reconciliation
+		lineageTag: 472f9bcd-2c80-4972-9de1-969a8102b5d7
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	/// Signed bridge impact of output difference (3B - Busy = -1.69; reduces closing gap).
+	measure 'NI Output Bridge Impact' = [NI 3B Output Tax] - [NI Busy Output Tax]
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		displayFolder: ITC Reconciliation
+		lineageTag: 2c85f5a4-1103-4b67-94b7-d981b64420e5
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	/// Non-additive closing ITC balance as per Busy books.
+	measure 'NI Closing Bal Books' = VAR _last = MAX ( 'NI_GSTReconMonthly'[Month] ) RETURN CALCULATE ( SUM ( 'NI_GSTReconMonthly'[Closing Balance Books] ), 'NI_GSTReconMonthly'[Month] = _last )
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		displayFolder: ITC Reconciliation
+		lineageTag: 1ae93037-e586-454a-90b4-4b5e798fa379
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	/// Non-additive closing ITC balance as per GSTR-3B.
+	measure 'NI Closing Bal 3B' = VAR _last = MAX ( 'NI_GSTReconMonthly'[Month] ) RETURN CALCULATE ( SUM ( 'NI_GSTReconMonthly'[Closing Balance GSTR-3B] ), 'NI_GSTReconMonthly'[Month] = _last )
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		displayFolder: ITC Reconciliation
+		lineageTag: 2e073dfb-9821-425d-9353-fc38f45b3d88
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	/// Non-additive closing ITC gap (Books - GSTR-3B = +23,304.72).
+	measure 'NI Closing Gap' = VAR _last = MAX ( 'NI_GSTReconMonthly'[Month] ) RETURN CALCULATE ( SUM ( 'NI_GSTReconMonthly'[Closing Gap] ), 'NI_GSTReconMonthly'[Month] = _last )
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		displayFolder: ITC Reconciliation
+		lineageTag: e6f9cc7b-4ae4-455f-a664-cd059e4076cb
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	/// Cr/L/₹ formatted Closing Gap.
+	measure 'NI Closing Gap (Display)' =
+			VAR _v = [NI Closing Gap]
+			VAR _abs = ABS ( _v )
+			VAR _sign = IF ( _v < 0, "-", "" )
+			RETURN
+			    IF (
+			        ISBLANK ( _v ),
+			        BLANK (),
+			        SWITCH (
+			            TRUE (),
+			            _abs >= 10000000, _sign & "₹ " & FORMAT ( _abs / 10000000, "#,0.00" ) & " Cr",
+			            _abs >= 100000, _sign & "₹ " & FORMAT ( _abs / 100000, "#,0.00" ) & " L",
+			            _sign & "₹ " & FORMAT ( _abs, "#,0.00" )
+			        )
+			    )
+		displayFolder: ITC Reconciliation
+		lineageTag: 8174cb95-ea80-4f96-b5d5-6036be2696b6
+
+	/// Bridge step value: 39,401.89 + (-16,095.48) + (-1.69) = 23,304.72.
+	measure 'NI Gap Bridge Value' =
+			SWITCH (
+			    SELECTEDVALUE ( 'NI_GapBridge'[StepOrder] ),
+			    1, [NI Opening Bal Gap],
+			    2, [NI Input Gap (Busy - 3B)],
+			    3, [NI Output Bridge Impact],
+			    4, [NI Closing Gap],
+			    BLANK ()
+			)
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		displayFolder: ITC Reconciliation
+		lineageTag: f69baf33-87c7-437e-8cd7-a6e62a5b161c
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	/// RCM tax recorded in GST Reconciliation Sheet (96,428.20).
+	measure 'NI Recon RCM Tax' = SUM ( 'NI_GSTReconMonthly'[Input Busy RCM IGST] ) + SUM ( 'NI_GSTReconMonthly'[Input Busy RCM CGST] ) + SUM ( 'NI_GSTReconMonthly'[Input Busy RCM SGST] )
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		displayFolder: RCM
+		lineageTag: 2458ab39-0670-4efe-9817-d7c444610e2e
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	/// Total non-RCM ITC from ITC Bifurcation Sheet.
+	measure 'NI Non-RCM ITC' = SUM ( 'NI_ITCBifurcation'[IGST] ) + SUM ( 'NI_ITCBifurcation'[CGST] ) + SUM ( 'NI_ITCBifurcation'[SGST] )
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		displayFolder: ITC Suppliers
+		lineageTag: 21efbba1-f4ac-40cb-bc8e-cd1218c7b8da
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	/// Cr/L/₹ formatted Non-RCM ITC.
+	measure 'NI Non-RCM ITC (Display)' =
+			VAR _v = [NI Non-RCM ITC]
+			VAR _abs = ABS ( _v )
+			VAR _sign = IF ( _v < 0, "-", "" )
+			RETURN
+			    IF (
+			        ISBLANK ( _v ),
+			        BLANK (),
+			        SWITCH (
+			            TRUE (),
+			            _abs >= 10000000, _sign & "₹ " & FORMAT ( _abs / 10000000, "#,0.00" ) & " Cr",
+			            _abs >= 100000, _sign & "₹ " & FORMAT ( _abs / 100000, "#,0.00" ) & " L",
+			            _sign & "₹ " & FORMAT ( _abs, "#,0.00" )
+			        )
+			    )
+		displayFolder: ITC Suppliers
+		lineageTag: 9d5e0b96-0197-4168-aa6d-0fbd9ccfa11f
+
+	/// Non-RCM ITC in Lakhs for charts.
+	measure 'NI Non-RCM ITC (L)' = DIVIDE ( [NI Non-RCM ITC], 100000 )
+		formatString: """₹""\ #,0.00"" L"";-""₹""\ #,0.00"" L"";""₹""\ 0.00"" L"""
+		displayFolder: ITC Suppliers
+		lineageTag: 55144afa-a585-4dc0-bd44-1995b9dea634
+
+	/// Capital Goods ITC portion.
+	measure 'NI CapGoods ITC' = CALCULATE ( [NI Non-RCM ITC], 'NI_ITCBifurcation'[ITC Category] = "Capital Goods" )
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		displayFolder: ITC Suppliers
+		lineageTag: 7f677ffc-0a3c-4a8d-b901-152c4d2650fc
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	/// Input Goods/Services ITC portion.
+	measure 'NI Input GS ITC' = CALCULATE ( [NI Non-RCM ITC], 'NI_ITCBifurcation'[ITC Category] = "Input Goods/Services" )
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		displayFolder: ITC Suppliers
+		lineageTag: 29eb4a75-e33c-4dab-8980-827b02fa01cd
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	/// Combined purchase taxable value (excl. RCM).
+	measure 'NI Purchase Taxable' = SUM ( 'NI_ITCBifurcation'[Taxable Value] )
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		displayFolder: ITC Suppliers
+		lineageTag: 47728fee-dc36-4112-99cc-5a7378683bbb
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	/// Combined purchase invoice value (excl. RCM).
+	measure 'NI Purchase Invoice Value' = SUM ( 'NI_ITCBifurcation'[Invoice Value] )
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		displayFolder: ITC Suppliers
+		lineageTag: 5ea8b1b2-02b1-4022-b154-af050d0ade7c
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	/// Distinct vendor strings (raw Excel spellings).
+	measure 'NI Supplier Count' = DISTINCTCOUNT ( 'NI_ITCBifurcation'[Particulars] )
+		formatString: #,0
+		displayFolder: ITC Suppliers
+		lineageTag: d0b65a9e-0a87-4b49-a624-3e4c88abcf86
+
+	/// RCM taxable value from RCM Working Sheet.
+	measure 'NI RCM Taxable' = SUM ( 'NI_RCM'[Taxable Value] )
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		displayFolder: RCM
+		lineageTag: 3d76d448-ff6b-4681-b065-7d7e776eea64
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	/// RCM total tax from RCM Working Sheet (120,606.20).
+	measure 'NI RCM Tax' = SUM ( 'NI_RCM'[IGST Amt.] ) + SUM ( 'NI_RCM'[CGST Amt.] ) + SUM ( 'NI_RCM'[SGST Amt.] )
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		displayFolder: RCM
+		lineageTag: bc53c7ea-d2e2-4b2e-8451-f5aac29073e4
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	/// Cr/L/₹ formatted RCM tax.
+	measure 'NI RCM Tax (Display)' =
+			VAR _v = [NI RCM Tax]
+			VAR _abs = ABS ( _v )
+			VAR _sign = IF ( _v < 0, "-", "" )
+			RETURN
+			    IF (
+			        ISBLANK ( _v ),
+			        BLANK (),
+			        SWITCH (
+			            TRUE (),
+			            _abs >= 10000000, _sign & "₹ " & FORMAT ( _abs / 10000000, "#,0.00" ) & " Cr",
+			            _abs >= 100000, _sign & "₹ " & FORMAT ( _abs / 100000, "#,0.00" ) & " L",
+			            _sign & "₹ " & FORMAT ( _abs, "#,0.00" )
+			        )
+			    )
+		displayFolder: RCM
+		lineageTag: 0490ddeb-e283-4f3f-8f0f-ae52e4777230
+
+	/// RCM tax in Lakhs.
+	measure 'NI RCM Tax (L)' = DIVIDE ( [NI RCM Tax], 100000 )
+		formatString: """₹""\ #,0.00"" L"";-""₹""\ #,0.00"" L"";""₹""\ 0.00"" L"""
+		displayFolder: RCM
+		lineageTag: bb4996c1-f166-4134-b85e-746b56ee4074
+
+	/// RCM voucher line count (47).
+	measure 'NI RCM Line Count' = COUNTROWS ( 'NI_RCM' )
+		formatString: #,0
+		displayFolder: RCM
+		lineageTag: df79e5cc-03ef-47a7-a3fd-beacc7f74db1
+
+	/// Distinct RCM voucher numbers (43).
+	measure 'NI RCM Distinct Vouchers' = DISTINCTCOUNT ( 'NI_RCM'[Voucher No.] )
+		formatString: #,0
+		displayFolder: RCM
+		lineageTag: 2ab99729-92d2-48ca-b704-4dac916d8ba8
+
+	/// Recon RCM minus RCM Working Sheet (-24,178.00; to be verified).
+	measure 'NI RCM Recon Diff' = [NI Recon RCM Tax] - [NI RCM Tax]
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		displayFolder: RCM
+		lineageTag: f797b0c5-0a0e-4f2c-a82d-7accf9268c5d
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	/// Total unclaimed FY 2025-26 ITC.
+	measure 'NI Pending ITC' = SUM ( 'NI_RemainingITC'[IGST] ) + SUM ( 'NI_RemainingITC'[CGST] ) + SUM ( 'NI_RemainingITC'[SGST] )
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		displayFolder: Remaining ITC
+		lineageTag: aa3b71ee-2b4e-4d53-86fe-82e5649abf2a
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	/// Cr/L/₹ formatted Pending ITC.
+	measure 'NI Pending ITC (Display)' =
+			VAR _v = [NI Pending ITC]
+			VAR _abs = ABS ( _v )
+			VAR _sign = IF ( _v < 0, "-", "" )
+			RETURN
+			    IF (
+			        ISBLANK ( _v ),
+			        BLANK (),
+			        SWITCH (
+			            TRUE (),
+			            _abs >= 10000000, _sign & "₹ " & FORMAT ( _abs / 10000000, "#,0.00" ) & " Cr",
+			            _abs >= 100000, _sign & "₹ " & FORMAT ( _abs / 100000, "#,0.00" ) & " L",
+			            _sign & "₹ " & FORMAT ( _abs, "#,0.00" )
+			        )
+			    )
+		displayFolder: Remaining ITC
+		lineageTag: d792f156-f397-4738-90e4-bafcd36d2133
+
+	/// Taxable value of unclaimed invoices.
+	measure 'NI Pending Taxable' = SUM ( 'NI_RemainingITC'[Taxable Value] )
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		displayFolder: Remaining ITC
+		lineageTag: db90e217-5c6f-44c2-a974-bfbf4ce793bd
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	/// Invoice value of unclaimed invoices.
+	measure 'NI Pending Invoice Value' = SUM ( 'NI_RemainingITC'[Invoice Value] )
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		displayFolder: Remaining ITC
+		lineageTag: 889873d0-8efe-41b0-b6e3-478790b2ef7f
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	/// Count of unclaimed FY 2025-26 invoices (10).
+	measure 'NI Pending Invoice Count' = COUNTROWS ( 'NI_RemainingITC' )
+		formatString: #,0
+		displayFolder: Remaining ITC
+		lineageTag: 54ef1827-734a-4106-beef-dc259e0ec130
+
+	/// ITC on invoices marked 'Invoice not received' (5,265.00).
+	measure 'NI Pending At-Risk ITC' = CALCULATE ( [NI Pending ITC], 'NI_RemainingITC'[Status as on Date] = "Invoice not received" )
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		displayFolder: Remaining ITC
+		lineageTag: 8d76a9a2-54b9-45a8-81ea-c3b10f23c7f5
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	/// Non-additive closing ITC balance per Busy books, scaled in Lakhs for chart axes.
+	measure 'NI Closing Bal Books (L)' = DIVIDE ( [NI Closing Bal Books], 100000 )
+		formatString: """₹""\ #,0.00"" L"";-""₹""\ #,0.00"" L"";""₹""\ 0.00"" L"""
+		displayFolder: ITC Reconciliation
+		lineageTag: c7881ced-a8d4-4217-a068-b52fd069c44d
+
+	/// Non-additive closing ITC balance per GSTR-3B, scaled in Lakhs for chart axes.
+	measure 'NI Closing Bal 3B (L)' = DIVIDE ( [NI Closing Bal 3B], 100000 )
+		formatString: """₹""\ #,0.00"" L"";-""₹""\ #,0.00"" L"";""₹""\ 0.00"" L"""
+		displayFolder: ITC Reconciliation
+		lineageTag: a5f7cdb7-46a3-4540-aa89-a9671ece4fc7
+
+	column _Hidden
+		dataType: string
+		isHidden
+		lineageTag: 23c01825-a190-42eb-ac1c-3fb7db5f7d77
+		summarizeBy: none
+		sourceColumn: [_Hidden]
+
+	partition _Measures_NI = calculated
+		mode: import
+		source = DATATABLE ( "_Hidden", STRING, { { "" } } )
+

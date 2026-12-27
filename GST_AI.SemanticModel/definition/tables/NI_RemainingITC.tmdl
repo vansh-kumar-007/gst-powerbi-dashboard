@@ -1,0 +1,128 @@
+/// Needle India FY 2025-26 unclaimed B2B supplier invoices (10 rows). Header typo 'Statue' renamed to 'Status as on Date'.
+table NI_RemainingITC
+	lineageTag: 07dc0214-a025-4b9b-8d19-60133845b53a
+
+	column 'GSTIN of supplier'
+		dataType: string
+		lineageTag: 167b2a09-3de4-439d-a610-9b281908d4e6
+		summarizeBy: none
+		sourceColumn: GSTIN of supplier
+
+	column Category
+		dataType: string
+		lineageTag: 2f4f80d2-51c9-43e9-a75f-de054546ada8
+		summarizeBy: none
+		sourceColumn: Category
+
+	column 'Trade/Legal name'
+		dataType: string
+		lineageTag: cde78930-972e-485f-b081-10acdab66836
+		summarizeBy: none
+		sourceColumn: Trade/Legal name
+
+	column 'Invoice number'
+		dataType: string
+		lineageTag: 410e3da8-1f08-4b33-9bf3-d628ab71e9f4
+		summarizeBy: none
+		sourceColumn: Invoice number
+
+	column 'Invoice type'
+		dataType: string
+		lineageTag: fd37c4d8-ad09-4e16-9e0f-13adb25fe1d5
+		summarizeBy: none
+		sourceColumn: Invoice type
+
+	column 'Invoice Date'
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: 71190d34-f006-41c9-a16d-0519244122ff
+		summarizeBy: none
+		sourceColumn: Invoice Date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Invoice Value'
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: 7c8bae5b-c1f9-46ba-ab10-59b709187ab4
+		summarizeBy: sum
+		sourceColumn: Invoice Value
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column 'Taxable Value'
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: 35650c24-d664-4947-ac75-3aa46cc10c71
+		summarizeBy: sum
+		sourceColumn: Taxable Value
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column IGST
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: 61196585-8ed7-4709-8592-cd0e3f1c5b30
+		summarizeBy: sum
+		sourceColumn: IGST
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column CGST
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: 35f3560b-d11a-47de-b54a-88e0d8c4e447
+		summarizeBy: sum
+		sourceColumn: CGST
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column SGST
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: 20eb2880-1f2c-44f3-b659-a36c46391c10
+		summarizeBy: sum
+		sourceColumn: SGST
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column 'GSTR-1 Period'
+		dataType: string
+		lineageTag: d96ffab5-036c-45b5-a56c-e4b7b491168e
+		summarizeBy: none
+		sourceColumn: GSTR-1 Period
+
+	column 'GSTR-1 Filing Date'
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: ae725623-318e-462b-b72d-7258287bc576
+		summarizeBy: none
+		sourceColumn: GSTR-1 Filing Date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Status as on Date'
+		dataType: string
+		lineageTag: 03215d10-c820-46da-8447-51e182efbddb
+		summarizeBy: none
+		sourceColumn: Status as on Date
+
+	partition NI_RemainingITC = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents(Text.TrimEnd(pSourceFolder, "\") & "\(Needle India) GST-R9 Working Sheet - Copy.xlsx"), null, true),
+				    Sheet = Source{[Item="Remaining ITC of FY 2025-26",Kind="Sheet"]}[Data],
+				    Data = Table.SelectRows(Table.Skip(Sheet, 2), each [Column1] <> null and Text.Trim(Text.From([Column1])) <> ""),
+				    Renamed = Table.RenameColumns(Data, {
+				        {"Column1","GSTIN of supplier"},{"Column2","Category"},{"Column3","Trade/Legal name"},
+				        {"Column4","Invoice number"},{"Column5","Invoice type"},{"Column6","Invoice Date"},
+				        {"Column7","Invoice Value"},{"Column8","Taxable Value"},
+				        {"Column9","IGST"},{"Column10","CGST"},{"Column11","SGST"},
+				        {"Column12","GSTR-1 Period"},{"Column13","GSTR-1 Filing Date"},{"Column14","Status as on Date"}
+				    }),
+				    TypedDates = Table.TransformColumnTypes(Renamed, {{"Invoice Date", type date},{"GSTR-1 Filing Date", type date}}, "en-IN"),
+				    Typed = Table.TransformColumnTypes(TypedDates, {{"GSTIN of supplier", type text},{"Category", type text},{"Trade/Legal name", type text},{"Invoice number", type text},{"Invoice type", type text},{"Invoice Value", Currency.Type},{"Taxable Value", Currency.Type},{"IGST", Currency.Type},{"CGST", Currency.Type},{"SGST", Currency.Type},{"GSTR-1 Period", type text},{"Status as on Date", type text}})
+				in
+				    Typed
+

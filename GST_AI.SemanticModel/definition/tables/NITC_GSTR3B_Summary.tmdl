@@ -1,0 +1,154 @@
+/// NITC HR June 2026 GSTR-3B statutory tables extract (Tables I, III, IV, VII).
+table NITC_GSTR3B_Summary
+	lineageTag: 0d674bf7-17f1-46c4-aeeb-eaaa8d1ad3ed
+
+	column Section
+		dataType: string
+		lineageTag: f57375d4-455e-4ead-a462-f59db0b686c5
+		summarizeBy: none
+		sourceColumn: Section
+
+	column LineItem
+		dataType: string
+		lineageTag: 45ff09c7-086d-462b-a07e-6d59a304bd12
+		summarizeBy: none
+		sourceColumn: LineItem
+
+	column TaxableValue
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: 48a05685-91ae-40bb-a6e2-e16201d25547
+		summarizeBy: sum
+		sourceColumn: TaxableValue
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column IGST
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: 6e32cd92-a760-4e03-80ca-c45d5b2948ff
+		summarizeBy: sum
+		sourceColumn: IGST
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column CGST
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: e482cb38-ca76-49d8-8628-fe1bca1160f6
+		summarizeBy: sum
+		sourceColumn: CGST
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column SGST
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: 05d021d8-a2be-45d1-b2eb-9625be3a3ab9
+		summarizeBy: sum
+		sourceColumn: SGST
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column Cess
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: b32a41f5-fe25-4be8-af00-066817302812
+		summarizeBy: sum
+		sourceColumn: Cess
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column PaidViaITC
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: 7fea641a-4cb0-442a-aa8a-0442d216cade
+		summarizeBy: sum
+		sourceColumn: PaidViaITC
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column PaidInCash
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: 841cfc11-9da8-4087-abbb-99eebdce013c
+		summarizeBy: sum
+		sourceColumn: PaidInCash
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column InterestCash
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: 54b64397-9afe-487e-9f85-68a5559d2db8
+		summarizeBy: sum
+		sourceColumn: InterestCash
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column LateFeeCash
+		dataType: decimal
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		lineageTag: 6c30ae17-a5d7-4519-81c8-69524a269232
+		summarizeBy: sum
+		sourceColumn: LateFeeCash
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	partition NITC_GSTR3B_Summary = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents(Text.TrimEnd(pSourceFolder, "\") & "\GSTR-3B (NITC-HR) (Jun'26).xlsx"), null, true),
+				    S = Source{[Item="GST-R3B",Kind="Sheet"]}[Data],
+				    Rows = Table.ToRecords(Table.AddIndexColumn(S, "R", 1, 1, Int64.Type)),
+				    GetRow = (rn as number) => List.First(List.Select(Rows, each _[R] = rn)),
+				    Gf = (r as record, k as text) => Record.FieldOrDefault(r, k, null),
+				    Mk = (sec, item, taxbl, ig, cg, sg, cs, itc, cash, intr, lf) => [
+				        Section=sec, LineItem=item,
+				        TaxableValue=Number.From(taxbl ?? 0), IGST=Number.From(ig ?? 0), CGST=Number.From(cg ?? 0),
+				        SGST=Number.From(sg ?? 0), Cess=Number.From(cs ?? 0),
+				        PaidViaITC=Number.From(itc ?? 0), PaidInCash=Number.From(cash ?? 0),
+				        InterestCash=Number.From(intr ?? 0), LateFeeCash=Number.From(lf ?? 0)
+				    ],
+				    // Table I (rows 14..18)
+				    r14=GetRow(14), r15=GetRow(15), r16=GetRow(16), r17=GetRow(17), r18=GetRow(18),
+				    // Table III (row 27)
+				    r27=GetRow(27),
+				    // Table IV (rows 33,34,36,38,39,40,41,42,44)
+				    r33=GetRow(33), r34=GetRow(34), r36=GetRow(36), r38=GetRow(38),
+				    r39=GetRow(39), r40=GetRow(40), r41=GetRow(41), r42=GetRow(42), r44=GetRow(44),
+				    // Table VII (rows 62..65 Fwd, 67..70 RCM)
+				    r62=GetRow(62), r63=GetRow(63), r64=GetRow(64), r65=GetRow(65),
+				    r67=GetRow(67), r68=GetRow(68), r69=GetRow(69), r70=GetRow(70),
+				    Recs = {
+				        Mk("Table I","Outward taxable (other than zero/nil/exempt)",Gf(r14,"Column6"),Gf(r14,"Column8"),Gf(r14,"Column10"),Gf(r14,"Column12"),Gf(r14,"Column14"),0,0,0,0),
+				        Mk("Table I","Outward zero rated",Gf(r15,"Column6"),Gf(r15,"Column8"),Gf(r15,"Column10"),Gf(r15,"Column12"),Gf(r15,"Column14"),0,0,0,0),
+				        Mk("Table I","Outward nil/exempted",Gf(r16,"Column6"),Gf(r16,"Column8"),Gf(r16,"Column10"),Gf(r16,"Column12"),Gf(r16,"Column14"),0,0,0,0),
+				        Mk("Table I","Inward RCM",Gf(r17,"Column6"),Gf(r17,"Column8"),Gf(r17,"Column10"),Gf(r17,"Column12"),Gf(r17,"Column14"),0,0,0,0),
+				        Mk("Table I","Non-GST outward",Gf(r18,"Column6"),Gf(r18,"Column8"),Gf(r18,"Column10"),Gf(r18,"Column12"),Gf(r18,"Column14"),0,0,0,0),
+				        Mk("Table III","Unregistered Persons - DELHI",Gf(r27,"Column6"),Gf(r27,"Column10"),0,0,0,0,0,0,0),
+				        Mk("Table IV.1","ITC Available (Gross)",0,Gf(r33,"Column6"),Gf(r33,"Column9"),Gf(r33,"Column12"),Gf(r33,"Column14"),0,0,0,0),
+				        Mk("Table IV.1a","Import of goods",0,Gf(r34,"Column6"),Gf(r34,"Column9"),Gf(r34,"Column12"),Gf(r34,"Column14"),0,0,0,0),
+				        Mk("Table IV.1c","Inward RCM ITC",0,Gf(r36,"Column6"),Gf(r36,"Column9"),Gf(r36,"Column12"),Gf(r36,"Column14"),0,0,0,0),
+				        Mk("Table IV.1e","All other ITC",0,Gf(r38,"Column6"),Gf(r38,"Column9"),Gf(r38,"Column12"),Gf(r38,"Column14"),0,0,0,0),
+				        Mk("Table IV.2","ITC Reversed (Total)",0,Gf(r39,"Column6"),Gf(r39,"Column9"),Gf(r39,"Column12"),Gf(r39,"Column14"),0,0,0,0),
+				        Mk("Table IV.2a","Reversed - Rules 38,42,43 & 17(5)",0,Gf(r40,"Column6"),Gf(r40,"Column9"),Gf(r40,"Column12"),Gf(r40,"Column14"),0,0,0,0),
+				        Mk("Table IV.2b","Reversed - Others",0,Gf(r41,"Column6"),Gf(r41,"Column9"),Gf(r41,"Column12"),Gf(r41,"Column14"),0,0,0,0),
+				        Mk("Table IV.3","Net ITC Available",0,Gf(r42,"Column6"),Gf(r42,"Column9"),Gf(r42,"Column12"),Gf(r42,"Column14"),0,0,0,0),
+				        Mk("Table IV.4a","ITC Reclaimed (earlier 4(B)(2))",0,Gf(r44,"Column6"),Gf(r44,"Column9"),Gf(r44,"Column12"),Gf(r44,"Column14"),0,0,0,0),
+				        Mk("Table VII.1 Fwd","Integrated tax",0,Gf(r62,"Column3"),0,0,0,Gf(r62,"Column5"),Gf(r62,"Column9"),Gf(r62,"Column11"),Gf(r62,"Column13")),
+				        Mk("Table VII.1 Fwd","Central tax",0,0,Gf(r63,"Column3"),0,0,Gf(r63,"Column6"),Gf(r63,"Column9"),Gf(r63,"Column11"),Gf(r63,"Column13")),
+				        Mk("Table VII.1 Fwd","State / UT tax",0,0,0,Gf(r64,"Column3"),0,Gf(r64,"Column7"),Gf(r64,"Column9"),Gf(r64,"Column11"),Gf(r64,"Column13")),
+				        Mk("Table VII.1 Fwd","Cess",0,0,0,0,Gf(r65,"Column3"),Gf(r65,"Column8"),Gf(r65,"Column9"),Gf(r65,"Column11"),Gf(r65,"Column13")),
+				        Mk("Table VII.2 RCM","Integrated tax",0,Gf(r67,"Column3"),0,0,0,Gf(r67,"Column5"),Gf(r67,"Column9"),Gf(r67,"Column11"),Gf(r67,"Column13")),
+				        Mk("Table VII.2 RCM","Central tax",0,0,Gf(r68,"Column3"),0,0,Gf(r68,"Column6"),Gf(r68,"Column9"),Gf(r68,"Column11"),Gf(r68,"Column13")),
+				        Mk("Table VII.2 RCM","State / UT tax",0,0,0,Gf(r69,"Column3"),0,Gf(r69,"Column7"),Gf(r69,"Column9"),Gf(r69,"Column11"),Gf(r69,"Column13")),
+				        Mk("Table VII.2 RCM","Cess",0,0,0,0,Gf(r70,"Column3"),Gf(r70,"Column8"),Gf(r70,"Column9"),Gf(r70,"Column11"),Gf(r70,"Column13"))
+				    },
+				    Tbl = Table.FromRecords(Recs),
+				    NumCols = List.RemoveItems(Table.ColumnNames(Tbl), {"Section","LineItem"}),
+				    Typed = Table.TransformColumnTypes(Tbl, List.Combine({{{"Section", type text},{"LineItem", type text}}, List.Transform(NumCols, each {_, Currency.Type})}))
+				in
+				    Typed
+

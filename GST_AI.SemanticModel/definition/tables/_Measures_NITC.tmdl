@@ -1,0 +1,436 @@
+/// Measure container for NITC HR (June 2026 / FY 2026-27). Strictly separated from Needle India.
+table _Measures_NITC
+	lineageTag: 019d81dc-e448-4d7c-915b-ac15a2c2753d
+
+	/// Total June 2026 outward taxable supplies from GSTR-1 detail tabs.
+	measure 'NITC Outward Taxable' = SUM ( 'NITC_Outward'[Taxable Value] )
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		displayFolder: Sales
+		lineageTag: 8ac99fc0-9875-4600-9dbe-00bfd004fda4
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	/// Cr/L/₹ formatted outward taxable value.
+	measure 'NITC Outward Taxable (Display)' =
+			VAR _v = [NITC Outward Taxable]
+			VAR _abs = ABS ( _v )
+			VAR _sign = IF ( _v < 0, "-", "" )
+			RETURN
+			    IF (
+			        ISBLANK ( _v ),
+			        BLANK (),
+			        SWITCH (
+			            TRUE (),
+			            _abs >= 10000000, _sign & "₹ " & FORMAT ( _abs / 10000000, "#,0.00" ) & " Cr",
+			            _abs >= 100000, _sign & "₹ " & FORMAT ( _abs / 100000, "#,0.00" ) & " L",
+			            _sign & "₹ " & FORMAT ( _abs, "#,0.00" )
+			        )
+			    )
+		displayFolder: Sales
+		lineageTag: 1ee11f3d-f6bd-4ca3-ab5e-36fad8e5ef84
+
+	/// Outward taxable value in Crores.
+	measure 'NITC Outward Taxable (Cr)' = DIVIDE ( [NITC Outward Taxable], 10000000 )
+		formatString: """₹""\ #,0.00"" Cr"";-""₹""\ #,0.00"" Cr"";""₹""\ 0.00"" Cr"""
+		displayFolder: Sales
+		lineageTag: cfdf7538-9253-4ff8-b119-501c9ce589d0
+
+	/// Outward taxable value in Lakhs.
+	measure 'NITC Outward Taxable (L)' = DIVIDE ( [NITC Outward Taxable], 100000 )
+		formatString: """₹""\ #,0.00"" L"";-""₹""\ #,0.00"" L"";""₹""\ 0.00"" L"""
+		displayFolder: Sales
+		lineageTag: fec1c196-6503-4300-b5d6-74a32824cfe3
+
+	/// Total June 2026 output tax liability (GSTR-1).
+	measure 'NITC Outward Tax' = SUM ( 'NITC_Outward'[IGST] ) + SUM ( 'NITC_Outward'[CGST] ) + SUM ( 'NITC_Outward'[SGST] ) + SUM ( 'NITC_Outward'[Cess] )
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		displayFolder: Sales
+		lineageTag: 6395c1bd-df64-40a0-83f3-c86de294c6cb
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	/// Cr/L/₹ formatted output tax.
+	measure 'NITC Outward Tax (Display)' =
+			VAR _v = [NITC Outward Tax]
+			VAR _abs = ABS ( _v )
+			VAR _sign = IF ( _v < 0, "-", "" )
+			RETURN
+			    IF (
+			        ISBLANK ( _v ),
+			        BLANK (),
+			        SWITCH (
+			            TRUE (),
+			            _abs >= 10000000, _sign & "₹ " & FORMAT ( _abs / 10000000, "#,0.00" ) & " Cr",
+			            _abs >= 100000, _sign & "₹ " & FORMAT ( _abs / 100000, "#,0.00" ) & " L",
+			            _sign & "₹ " & FORMAT ( _abs, "#,0.00" )
+			        )
+			    )
+		displayFolder: Sales
+		lineageTag: 2327109c-bc23-4ff1-b59f-92df0e1a141f
+
+	/// Output tax in Lakhs.
+	measure 'NITC Outward Tax (L)' = DIVIDE ( [NITC Outward Tax], 100000 )
+		formatString: """₹""\ #,0.00"" L"";-""₹""\ #,0.00"" L"";""₹""\ 0.00"" L"""
+		displayFolder: Sales
+		lineageTag: 6ea43c57-2182-4cdd-a7f9-6c4b55fe5f53
+
+	/// Share of total outward taxable value.
+	measure 'NITC Outward Share (%)' = DIVIDE ( [NITC Outward Taxable], CALCULATE ( [NITC Outward Taxable], REMOVEFILTERS ( 'NITC_Outward'[Sales Type], 'NITC_Outward'[SupplyCategory] ) ) )
+		formatString: 0.00%
+		displayFolder: Sales
+		lineageTag: 06ee3def-fab0-42f5-a130-7a67c477d595
+
+	/// Distinct outward invoices (70, excluding multi-rate continuations).
+	measure 'NITC Invoice Count' = DISTINCTCOUNT ( 'NITC_Outward'[InvoiceNo] )
+		formatString: #,0
+		displayFolder: Sales
+		lineageTag: 5d817b4c-b9f5-41c8-9d65-6305940fce37
+
+	/// Exports without payment taxable value.
+	measure 'NITC EXPWOP Taxable' = CALCULATE ( [NITC Outward Taxable], 'NITC_Outward'[SupplyCategory] = "EXPWOP" )
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		displayFolder: Sales
+		lineageTag: 2a2d94fa-5c95-4d29-a4b3-a0e2252c9ce9
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	/// Exports with payment taxable value.
+	measure 'NITC EXPWP Taxable' = CALCULATE ( [NITC Outward Taxable], 'NITC_Outward'[SupplyCategory] = "EXPWP" )
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		displayFolder: Sales
+		lineageTag: f6950565-d0b7-4434-bb30-b8ff0b7fdd95
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	/// EXPWOP taxable value as per portal.
+	measure 'NITC EXPWOP Portal Taxable' = CALCULATE ( SUM ( 'NITC_Outward'[PortalTaxable] ), 'NITC_Outward'[SupplyCategory] = "EXPWOP" )
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		displayFolder: Reconciliation
+		lineageTag: 2fdc7e22-627c-4456-a64a-50c10f1b7c39
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	/// EXPWOP Books minus Portal (92,106.00).
+	measure 'NITC EXPWOP Portal Diff' = CALCULATE ( SUM ( 'NITC_Outward'[PortalDiff] ), 'NITC_Outward'[SupplyCategory] = "EXPWOP" )
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		displayFolder: Reconciliation
+		lineageTag: 3e680b35-6785-4d69-b815-f099b58502b4
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	/// Total HSN quantity.
+	measure 'NITC HSN Qty' = SUM ( 'NITC_HSNSummary'[Total Quantity] )
+		formatString: #,0
+		displayFolder: HSN & Docs
+		lineageTag: dcc12fd6-24e0-4afb-93aa-07d0a03764e0
+
+	/// HSN summary total invoice value (44,634,050.16).
+	measure 'NITC HSN Total Value' = SUM ( 'NITC_HSNSummary'[Total Value] )
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		displayFolder: HSN & Docs
+		lineageTag: 9f552473-d0aa-472f-b895-2052a540bf8c
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	/// HSN summary taxable value (42,934,965.00).
+	measure 'NITC HSN Taxable' = SUM ( 'NITC_HSNSummary'[Taxable Value] )
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		displayFolder: HSN & Docs
+		lineageTag: 01e1298e-70c6-4b4a-944a-a9f3c17a1f4e
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	/// HSN summary total tax (1,699,085.16).
+	measure 'NITC HSN Tax' = SUM ( 'NITC_HSNSummary'[Total Tax Amount] )
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		displayFolder: HSN & Docs
+		lineageTag: 0559c2c0-13c1-45fb-ade7-cc20480fffd5
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	/// Total document serials issued (1,763).
+	measure 'NITC Total Docs Issued' = SUM ( 'NITC_DocumentsIssued'[TotalNumber] )
+		formatString: #,0
+		displayFolder: HSN & Docs
+		lineageTag: a4f2f3d6-95c8-4086-af91-6e585821fe81
+
+	/// Cancelled document count (22).
+	measure 'NITC Cancelled Docs' = SUM ( 'NITC_DocumentsIssued'[Cancelled] )
+		formatString: #,0
+		displayFolder: HSN & Docs
+		lineageTag: 614b386e-8c52-4548-bae7-6dda91a6efd9
+
+	/// Net documents issued (1,741).
+	measure 'NITC Net Docs Issued' = SUM ( 'NITC_DocumentsIssued'[NetDocument] )
+		formatString: #,0
+		displayFolder: HSN & Docs
+		lineageTag: 30829457-86d3-4819-a7c4-cde5a40467b7
+
+	/// RCM taxable value from RCM Summary (111,662.00).
+	measure 'NITC RCM Taxable' = SUM ( 'NITC_RCM'[TaxableAmt] )
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		displayFolder: RCM
+		lineageTag: 4c769d3e-3b0c-4592-bc63-c55c0cb7fec1
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	/// Unrounded RCM tax (6,233.06; rounds to 6,234 in GSTR-3B).
+	measure 'NITC RCM Tax (Exact)' = SUM ( 'NITC_RCM'[IGST] ) + SUM ( 'NITC_RCM'[CGST] ) + SUM ( 'NITC_RCM'[SGST] )
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		displayFolder: RCM
+		lineageTag: b923361b-8949-4ec5-91c4-c3ddb3896573
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	/// Distinct RCM invoice numbers (40 across 64 rows).
+	measure 'NITC RCM Distinct Invoices' = DISTINCTCOUNT ( 'NITC_RCM'[InvoiceNo] )
+		formatString: #,0
+		displayFolder: RCM
+		lineageTag: 3fe33985-b942-4468-a52e-56fb28f694ad
+
+	/// GSTR-2B taxable value (641 rows).
+	measure 'NITC 2B Raw Taxable' = SUM ( 'NITC_GSTR2B'[TaxableValue] )
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		displayFolder: ITC & GSTR-2B
+		lineageTag: f6ad8e56-02f0-4e1a-b902-815e3af47023
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	/// GSTR-2B raw tax (row 649 = 1,755,526.69).
+	measure 'NITC 2B Raw Tax' = SUM ( 'NITC_GSTR2B'[IGST] ) + SUM ( 'NITC_GSTR2B'[CGST] ) + SUM ( 'NITC_GSTR2B'[SGST] )
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		displayFolder: ITC & GSTR-2B
+		lineageTag: 9d48cfca-4eac-46ef-9ddc-640aee7febad
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	/// Cr/L/₹ formatted GSTR-2B raw tax.
+	measure 'NITC 2B Raw Tax (Display)' =
+			VAR _v = [NITC 2B Raw Tax]
+			VAR _abs = ABS ( _v )
+			VAR _sign = IF ( _v < 0, "-", "" )
+			RETURN
+			    IF (
+			        ISBLANK ( _v ),
+			        BLANK (),
+			        SWITCH (
+			            TRUE (),
+			            _abs >= 10000000, _sign & "₹ " & FORMAT ( _abs / 10000000, "#,0.00" ) & " Cr",
+			            _abs >= 100000, _sign & "₹ " & FORMAT ( _abs / 100000, "#,0.00" ) & " L",
+			            _sign & "₹ " & FORMAT ( _abs, "#,0.00" )
+			        )
+			    )
+		displayFolder: ITC & GSTR-2B
+		lineageTag: f1f90583-cd3b-431b-91c3-076cc2fbf243
+
+	/// GSTR-2B raw tax in Lakhs.
+	measure 'NITC 2B Raw Tax (L)' = DIVIDE ( [NITC 2B Raw Tax], 100000 )
+		formatString: """₹""\ #,0.00"" L"";-""₹""\ #,0.00"" L"";""₹""\ 0.00"" L"""
+		displayFolder: ITC & GSTR-2B
+		lineageTag: a555befb-be33-4450-a926-c655036865fc
+
+	/// GSTR-2B document count (641).
+	measure 'NITC 2B Doc Count' = COUNTROWS ( 'NITC_GSTR2B' )
+		formatString: #,0
+		displayFolder: ITC & GSTR-2B
+		lineageTag: aaffc1d5-f882-46a8-a92b-4d1b70eb59c4
+
+	/// Tax on 6 FLYWING CARGO rows tagged RCM in 2B (1,604.68).
+	measure 'NITC 2B RCM Tag Tax' = CALCULATE ( [NITC 2B Raw Tax], 'NITC_GSTR2B'[ITCBucket] = "Inward supplies liable to reverse charge" )
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		displayFolder: Reconciliation
+		lineageTag: 2b31f19d-6533-4877-9770-f0c34d83d3ac
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	/// Taxable value in ITC Reclaimed Working (82 rows).
+	measure 'NITC IRW Taxable' = SUM ( 'NITC_ITCReclaimedDetail'[TaxableValue] )
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		displayFolder: ITC & GSTR-2B
+		lineageTag: 40236d49-1e41-439c-b90b-96b615607c77
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	/// Total tax in ITC Reclaimed Working (41,416.24).
+	measure 'NITC IRW Total Tax' = SUM ( 'NITC_ITCReclaimedDetail'[IGST] ) + SUM ( 'NITC_ITCReclaimedDetail'[CGST] ) + SUM ( 'NITC_ITCReclaimedDetail'[SGST] )
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		displayFolder: ITC & GSTR-2B
+		lineageTag: aa1b422b-edbe-4b46-bacc-bcab75f205dd
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	/// Reclaimed ITC total (27,798.11).
+	measure 'NITC IRW Reclaimed Tax' = CALCULATE ( [NITC IRW Total Tax], 'NITC_ITCReclaimedDetail'[Remarks] = "ITC Reclaimed" )
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		displayFolder: ITC & GSTR-2B
+		lineageTag: 5fa85ed5-d708-46f2-8a60-1b40ce9b000f
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	/// Still-reversed ITC total (13,618.13).
+	measure 'NITC IRW Reversed Others Tax' = CALCULATE ( [NITC IRW Total Tax], 'NITC_ITCReclaimedDetail'[Remarks] = "ITC Reversed - Others" )
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		displayFolder: ITC & GSTR-2B
+		lineageTag: 3fe62eb4-439c-45dd-83d2-63fd1d36adcc
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	/// GSTR-3B Table IV.1 Gross ITC Available (1,787,954.12).
+	measure 'NITC 3B Gross ITC' = CALCULATE ( SUM ( 'NITC_GSTR3B_Summary'[IGST] ) + SUM ( 'NITC_GSTR3B_Summary'[CGST] ) + SUM ( 'NITC_GSTR3B_Summary'[SGST] ), 'NITC_GSTR3B_Summary'[Section] = "Table IV.1" )
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		displayFolder: GSTR-3B & Payment
+		lineageTag: da49a2f9-0cdd-42fe-a9b8-ea5fe7d986a7
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	/// GSTR-3B Table IV.2 ITC Reversed (5,179.62).
+	measure 'NITC 3B Reversed ITC' = CALCULATE ( SUM ( 'NITC_GSTR3B_Summary'[IGST] ) + SUM ( 'NITC_GSTR3B_Summary'[CGST] ) + SUM ( 'NITC_GSTR3B_Summary'[SGST] ), 'NITC_GSTR3B_Summary'[Section] = "Table IV.2" )
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		displayFolder: GSTR-3B & Payment
+		lineageTag: d809d22b-48c0-4c5c-acea-c8607c2cc666
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	/// GSTR-3B Table IV.3 Net ITC Available (1,782,774.50).
+	measure 'NITC 3B Net ITC' = CALCULATE ( SUM ( 'NITC_GSTR3B_Summary'[IGST] ) + SUM ( 'NITC_GSTR3B_Summary'[CGST] ) + SUM ( 'NITC_GSTR3B_Summary'[SGST] ), 'NITC_GSTR3B_Summary'[Section] = "Table IV.3" )
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		displayFolder: GSTR-3B & Payment
+		lineageTag: 3ec0c8d1-96f8-4b22-8326-c8e176b0d0d3
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	/// Cr/L/₹ formatted Net ITC.
+	measure 'NITC 3B Net ITC (Display)' =
+			VAR _v = [NITC 3B Net ITC]
+			VAR _abs = ABS ( _v )
+			VAR _sign = IF ( _v < 0, "-", "" )
+			RETURN
+			    IF (
+			        ISBLANK ( _v ),
+			        BLANK (),
+			        SWITCH (
+			            TRUE (),
+			            _abs >= 10000000, _sign & "₹ " & FORMAT ( _abs / 10000000, "#,0.00" ) & " Cr",
+			            _abs >= 100000, _sign & "₹ " & FORMAT ( _abs / 100000, "#,0.00" ) & " L",
+			            _sign & "₹ " & FORMAT ( _abs, "#,0.00" )
+			        )
+			    )
+		displayFolder: GSTR-3B & Payment
+		lineageTag: 57982958-02ee-47a3-b5a4-ac20d0b01a77
+
+	/// Net ITC in Lakhs.
+	measure 'NITC 3B Net ITC (L)' = DIVIDE ( [NITC 3B Net ITC], 100000 )
+		formatString: """₹""\ #,0.00"" L"";-""₹""\ #,0.00"" L"";""₹""\ 0.00"" L"""
+		displayFolder: GSTR-3B & Payment
+		lineageTag: da6bc66c-dfe7-41f0-b58b-0c65fca3dbd5
+
+	/// GSTR-3B Table IV.4a ITC Reclaimed (27,798.11).
+	measure 'NITC 3B Reclaimed ITC' = CALCULATE ( SUM ( 'NITC_GSTR3B_Summary'[IGST] ) + SUM ( 'NITC_GSTR3B_Summary'[CGST] ) + SUM ( 'NITC_GSTR3B_Summary'[SGST] ), 'NITC_GSTR3B_Summary'[Section] = "Table IV.4a" )
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		displayFolder: GSTR-3B & Payment
+		lineageTag: 5208c6bb-9210-4a81-968b-b1b635843bdd
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	/// Forward charge tax payable (1,699,085.00).
+	measure 'NITC Fwd Tax Payable' = CALCULATE ( SUM ( 'NITC_GSTR3B_Summary'[IGST] ) + SUM ( 'NITC_GSTR3B_Summary'[CGST] ) + SUM ( 'NITC_GSTR3B_Summary'[SGST] ) + SUM ( 'NITC_GSTR3B_Summary'[Cess] ), 'NITC_GSTR3B_Summary'[Section] = "Table VII.1 Fwd" )
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		displayFolder: GSTR-3B & Payment
+		lineageTag: de8a60ba-54c8-48ba-b766-c1fedb32aab6
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	/// Tax paid through ITC (1,699,085.00).
+	measure 'NITC Paid via ITC' = CALCULATE ( SUM ( 'NITC_GSTR3B_Summary'[PaidViaITC] ), 'NITC_GSTR3B_Summary'[Section] = "Table VII.1 Fwd" )
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		displayFolder: GSTR-3B & Payment
+		lineageTag: 29f0c040-19f3-4261-b045-491575029ad1
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	/// Cr/L/₹ formatted ITC tax payment.
+	measure 'NITC Paid via ITC (Display)' =
+			VAR _v = [NITC Paid via ITC]
+			VAR _abs = ABS ( _v )
+			VAR _sign = IF ( _v < 0, "-", "" )
+			RETURN
+			    IF (
+			        ISBLANK ( _v ),
+			        BLANK (),
+			        SWITCH (
+			            TRUE (),
+			            _abs >= 10000000, _sign & "₹ " & FORMAT ( _abs / 10000000, "#,0.00" ) & " Cr",
+			            _abs >= 100000, _sign & "₹ " & FORMAT ( _abs / 100000, "#,0.00" ) & " L",
+			            _sign & "₹ " & FORMAT ( _abs, "#,0.00" )
+			        )
+			    )
+		displayFolder: GSTR-3B & Payment
+		lineageTag: c40752e7-974d-4d10-a31c-c403c7ad6a61
+
+	/// RCM tax payable in GSTR-3B Table VII.2 (6,234.00).
+	measure 'NITC RCM Payable (3B)' = CALCULATE ( SUM ( 'NITC_GSTR3B_Summary'[IGST] ) + SUM ( 'NITC_GSTR3B_Summary'[CGST] ) + SUM ( 'NITC_GSTR3B_Summary'[SGST] ), 'NITC_GSTR3B_Summary'[Section] = "Table VII.2 RCM" )
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		displayFolder: GSTR-3B & Payment
+		lineageTag: aa76d909-69e3-4557-aab4-db508ad0e02a
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	/// Total tax paid in cash (RCM = 6,234.00).
+	measure 'NITC Paid in Cash' = SUM ( 'NITC_GSTR3B_Summary'[PaidInCash] )
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		displayFolder: GSTR-3B & Payment
+		lineageTag: 5812cddb-ab56-4364-8b76-ef8f936c3274
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	/// Interest + late fee paid in cash (0.00).
+	measure 'NITC Interest & Late Fee' = SUM ( 'NITC_GSTR3B_Summary'[InterestCash] ) + SUM ( 'NITC_GSTR3B_Summary'[LateFeeCash] )
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		displayFolder: GSTR-3B & Payment
+		lineageTag: c70b7d63-21b1-4f44-8180-7ed21ca5ac67
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	/// Sum of ITC Claimed Dec'25-Jun'26.
+	measure 'NITC IRR Claimed Total' = SUM ( 'NITC_ITCReversalTrend'[ClaimedIGST] ) + SUM ( 'NITC_ITCReversalTrend'[ClaimedCGST] ) + SUM ( 'NITC_ITCReversalTrend'[ClaimedSGST] )
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		displayFolder: ITC & GSTR-2B
+		lineageTag: 7b4bd7fd-e6ee-4eaa-b663-7abe15823bb6
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	/// Sum of ITC Reversed Dec'25-Jun'26.
+	measure 'NITC IRR Reversed Total' = SUM ( 'NITC_ITCReversalTrend'[ReversedIGST] ) + SUM ( 'NITC_ITCReversalTrend'[ReversedCGST] ) + SUM ( 'NITC_ITCReversalTrend'[ReversedSGST] )
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		displayFolder: ITC & GSTR-2B
+		lineageTag: edd2d7d6-102e-47de-ae51-77c32dd4a9c1
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	/// Sum of ITC Reclaimed Dec'25-Jun'26.
+	measure 'NITC IRR Reclaimed Total' = SUM ( 'NITC_ITCReversalTrend'[ReclaimedIGST] ) + SUM ( 'NITC_ITCReversalTrend'[ReclaimedCGST] ) + SUM ( 'NITC_ITCReversalTrend'[ReclaimedSGST] )
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		displayFolder: ITC & GSTR-2B
+		lineageTag: 42c2aa3d-fd3d-4bab-8991-bc7467b3c7f5
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	/// Non-additive closing reversal pool balance (Jun'26 = 22,649.00).
+	measure 'NITC IRR Closing Bal' = VAR _last = MAX ( 'NITC_ITCReversalTrend'[ReturnMonth] ) RETURN CALCULATE ( SUM ( 'NITC_ITCReversalTrend'[ClosingIGST] ) + SUM ( 'NITC_ITCReversalTrend'[ClosingCGST] ) + SUM ( 'NITC_ITCReversalTrend'[ClosingSGST] ), 'NITC_ITCReversalTrend'[ReturnMonth] = _last )
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		displayFolder: ITC & GSTR-2B
+		lineageTag: 623d8741-0bbc-4f38-94f2-de6c9bf05fba
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column _Hidden
+		dataType: string
+		isHidden
+		lineageTag: 3750a721-f802-4e89-8a2d-8c344f3c92f4
+		summarizeBy: none
+		sourceColumn: [_Hidden]
+
+	partition _Measures_NITC = calculated
+		mode: import
+		source = DATATABLE ( "_Hidden", STRING, { { "" } } )
+

@@ -1,0 +1,47 @@
+# GST_AI — Source Data Quality & Reconciliation Notes
+
+All source values are loaded **as-is (raw)** from `AI_Copy\Source\` via the `pSourceFolder` Power Query parameter. No source figures have been altered, adjusted, or invented. Every unresolved variance or anomaly below is labelled **`to be verified`** — no unconfirmed cause is stated.
+
+---
+
+## Needle India (FY 2025-26) — `(Needle India) GST-R9 Working Sheet - Copy.xlsx`
+
+| # | Sheet / Location | Observation (from workbook data only) | Amount / Scope | Status |
+|---|---|---|---|---|
+| NI-1 | `Sales Reconciliation` `D7`, `D8` | Books IGST (`₹ 2,966,348.03`) differs from GSTR-1 and GSTR-3B IGST (`₹ 2,966,348.06`). Taxable, CGST, and SGST differences are `₹ 0.00`. | `-₹ 0.03` IGST | to be verified |
+| NI-2 | `Sales Reconciliation` `E15:F15` | `Inter-State Job Work 5%` has blank CGST and SGST cells (treated as `0` in `NI_SalesSlabMix` so numeric totals evaluate). | 2 cells | to be verified |
+| NI-3 | `Sales Register` `R2:R69` vs `R71` | Sum of `Invoice Value` (`₹ 63,853,746.00`) exceeds `Taxable Value + IGST + CGST + SGST` (`₹ 63,853,738.05`). | `+₹ 7.95` | to be verified |
+| NI-4 | `Sales Register` `R31:R33` | Document number `NDLI/001/25-26` (`Cash`, `15-09-2025`) appears on 3 rows with tax rates `5%`, `12%`, and `18%` (68 register lines vs 66 distinct `Doc. No.`). | 3 rows / 1 doc | to be verified |
+| NI-5 | `Sales Register` `R58:R61`, `R63:R64` | Six rows (`El Corte Inglés S.A.` ×4, `Natural Life Collection INC` ×2) carry `Tax Rates = 0.05` while IGST, CGST, and SGST are all `0`. | `₹ 5,482,942.30` taxable | to be verified |
+| NI-6 | `Sales Register` `R66`, `R69` | Register includes 1 debit note (`DN/36/25-26`, taxable `+₹ 748,689.00`) and 1 credit note (`CN/4/25-26`, taxable `-₹ 78,371.43`). | 2 rows | informational |
+| NI-7 | `RCM Working Sheet` vs `GST Reconciliation Sheet` `R18` | `RCM Working Sheet` total tax is `₹ 120,606.20` (`IGST ₹ 25,066.40`, `CGST/SGST ₹ 47,769.90`), while `GST Reconciliation Sheet` RCM columns total `₹ 96,428.20` (`IGST ₹ 757.20`, `CGST/SGST ₹ 47,835.50`). | `-₹ 24,178.00` net (`IGST -₹ 24,309.20`, `CGST/SGST +₹ 65.60`) | to be verified |
+| NI-8 | `RCM Working Sheet` `R32` & `ITC Bifurcation Sheet` `R37` | `Anna Naumova` (`RCM/30/25-26`, Jan'26, taxable `₹ 134,333.33`, IGST `₹ 24,180.00`) appears in `RCM Working Sheet` and in `ITC Bifurcation Sheet` (`Input Goods/Services`), not in `GST Reconciliation Sheet` RCM columns. | `₹ 24,180.00` IGST | to be verified |
+| NI-9 | `RCM Working Sheet` vs `GST Reconciliation Sheet` (Apr, May, Jun, Jul, Aug, Dec, Jan) | Monthly RCM differences: Apr `CGST/SGST -₹ 187.50`, May `CGST/SGST +₹ 187.50`, Jun `+₹ 0.10`, Jul `+₹ 0.50`, Aug `+₹ 0.50`, Dec `IGST -₹ 128.95` & `CGST/SGST +₹ 64.50`, Jan `IGST -₹ 24,180.25`. | Multiple months | to be verified |
+| NI-10 | `RCM Working Sheet` `R2:R48` | Duplicate voucher numbers: `RCM/08/25-26` (May `Kamini Devi` & Jun `Pro Shield`), `RCM/39/25-26` (3 Jan `Porter` rows), `RCM/41/25-26` (2 Mar `Kamini Devi` rows). 47 rows vs 43 distinct voucher numbers. No rows exist for February 2026. | 3 voucher IDs; Feb empty | to be verified |
+| NI-11 | `GST Reconciliation Sheet` `R25`, `R18`, `R38`, `R37` | Closing ITC gap (`Books ₹ 4,845,269.92 − GSTR-3B ₹ 4,821,965.20 = +₹ 23,304.72`) reconciles arithmetically to Opening Diff (`+₹ 39,401.89`) + Input Diff (`-₹ 16,095.48`) + Output Bridge Impact (`-₹ 1.69`, i.e., `3B − Busy`). | `+₹ 23,304.72` | to be verified |
+| NI-12 | `GST Reconciliation Sheet` `R11` (`Sep'25`) | Negative IGST ITC input (`Busy -₹ 11,012.21`, `GSTR-3B -₹ 14,358.00`). | 1 month | to be verified |
+| NI-13 | `GST Reconciliation Sheet` `O38:Q38` & `L38:N38` | GSTR-3B Output RCM columns (`O:Q`) are `0`; values in `L38:N38` are higher than Busy `C38:E38` (`IGST +₹ 757.97`, `CGST/SGST +₹ 47,834.27`). | Output table layout | to be verified |
+| NI-14 | `GST Reconciliation Sheet` `R19`, `R39`, `V6:X17` | Variance rows `R19`/`R39` and columns `V6:X17` have no labels in the sheet. | Layout note | informational |
+| NI-15 | `ITC Bifurcation Sheet` `R36` (`Ambay Sewing Systems`) | `CGST` (`₹ 12,135.64`) differs from `SGST` (`₹ 12,136.04`), carried into `E157:F157` and `GST Reconciliation Sheet` `D18:E18`. | `₹ 0.40` | to be verified |
+| NI-16 | `ITC Bifurcation Sheet` `R5:R22`, `R28:R156` | Six vendor strings appear in both Capital Goods and Input Goods/Services (`Croma`, `Haryana Trading Co.`, `Mahadev Fire Safety`, `Mahalaxmi Furniture Systems`, `Nath Communications`, `Ruby Furniture`). Possible spelling/name variants kept raw (`Pro Shield Security Solutions` vs `Proshield Security Solutions Pvt Ltd`, `Ramsons Garment Finishing Eqpmts (P) Ltd` vs `…Pvt Ltd`, `Sara Tiles` vs `Sara Tiles & Sanitary Wares`, `Protec Fire` vs `Protex Fire`, `Ajay Kunmar Rai`, `Deep Syatem Control`, `Guru Nanan Safety House`). | Vendor naming | to be verified |
+| NI-17 | `Remaining ITC of FY 2025-26` `R1`, `R3:R12` | Column `N1` reads `"Statue as on Date"` (renamed in Power Query to `Status as on Date`). Four rows are marked `"Invoice not received"` (`₹ 5,265.00` ITC); 5 rows `"Apr'26"` (`₹ 4,154.74`); 1 row `"May'26"` (`₹ 1,710.00`). | `₹ 11,129.74` total ITC | to be verified |
+
+---
+
+## NITC HR (June 2026 / FY 2026-27) — `GST-R1 (NITC-HR) (Jun'26).xlsx` & `GSTR-3B (NITC-HR) (Jun'26).xlsx`
+
+| # | Sheet / Location | Observation (from workbook data only) | Amount / Scope | Status |
+|---|---|---|---|---|
+| NITC-1 | `GSTR-1` `D51` | Section invoice totals (`D4+D7+D16+D17 = ₹ 44,634,051.15`) differ from HSN summary total value (`D26 = ₹ 44,634,050.16`). Taxable values match (`₹ 42,934,965.00`). | `₹ 0.99` | to be verified |
+| NITC-2 | `GSTR-1` `C17`, `C19` & `Nil Rated, Exampted, Non-GST` | Summary sheet formula `COUNTA(A9:A9)` returns `1` (counts `"Total"`), while the sheet lists 3 invoices (`ARTI INTERNATIONAL` ×2, `BALAJI IMPEX` ×1). Sheet name reads `"Exampted"`. | Count `1` vs `3` | to be verified |
+| NITC-3 | `EXPWOP` `R17:R29`, `R41` | Four multi-rate invoices (`NITC/390`, `438`, `439`, `469/2026`) span multiple rows (36 rows / 31 distinct invoices). Books minus Portal totals `₹ 92,106.00`: remarks state `"$ Rate Difference"` on `NITC/455` (`+₹ 6,142`), `NITC/435` (`-₹ 17,481`), `NITC/454` (`-₹ 3,776`) and `"Shipping Charges Difference"` on `NITC/469` (`+₹ 107,221`, matching column `J`). | `₹ 92,106.00` | to be verified |
+| NITC-4 | `HSN Wise Summary (B2C)` `R14` | HSN `62044390` at rate `18%` shows taxable `₹ 17,527,074` and IGST `₹ 1,199,155` (`6.84%` effective ratio). | 1 summary row | to be verified |
+| NITC-5 | `RCM Details` `B1` (`GSTR-1`) vs `RCM Summary` `B1` (`GSTR-3B`) | `GSTR-1!RCM Details` header reads `"MONTH OF Jun (2025-26)"` while invoice dates are `02-06-2026` to `30-06-2026` and `GSTR-3B!RCM Summary` reads `"MONTH OF JUN 2026"`. Values across `R2:R67` (`A:J`) are identical. | Header text | to be verified |
+| NITC-6 | `RCM Summary` `R9:R12`, `R45:R66` | Duplicate invoice numbers: `RCM/091/26-27` (4 rows, `FLYWING CARGO`) and `RCM/124/26-27` (22 rows, `SHIBALU KHAN`, dated `30-06-2026`). 64 rows vs 40 distinct invoice numbers. Exact tax `CGST/SGST ₹ 3,116.53` (`₹ 6,233.06` total) vs rounded `₹ 3,117` (`₹ 6,234` total) in `GST-R3B`. | 64 rows / 40 inv. nos. | to be verified |
+| NITC-7 | `Document Issued` `R21:R22` | Outward invoices total `70` (matches `19 B2B + 15 EXPWP + 31 EXPWOP + 2 B2CS + 3 Exempt`). Inward RCM documents list `40` (`RCM/085`–`RCM/124`), while RCM Payment Vouchers list `38` (`PV/85`–`PV/122`). | Gap of 2 vouchers | to be verified |
+| NITC-8 | `GST-R3B` `A74` (`Table VIII`) | Period label reads `"December"` while header `H4` is `"Period: JUN"` (`Year: 2026`). GSTIN, Legal Name, Trade Name, and ARN fields (`R6:R9`) are blank. | Form metadata | to be verified |
+| NITC-9 | `ITC as per GSTR-2B` `R25:R27` | Three rows (`NP/26-27/1069`, `1147`, `1150`) have blank `Trade/Legal name`; their GSTIN (`07ABBFB5276H1ZG`) matches rows `R28:R29` (`BUTTONOLOGY`). Raw blanks are preserved. | 3 rows | to be verified |
+| NITC-10 | `ITC as per GSTR-2B` `R601:R606` vs `RCM Summary` | Six `FLYWING CARGO PRIVATE LIMITED` rows in GSTR-2B are tagged `"Inward supplies liable to reverse charge"` (taxable `₹ 32,093.00`, CGST/SGST `₹ 802.34` each), whereas `RCM Summary` has 5 `FLYWING CARGO PRIVATE LIMITED (HR)` rows (taxable `₹ 32,203.00`, CGST/SGST `₹ 805.10` each). | `₹ 110.00` taxable / `₹ 1,604.68` vs `₹ 6,233.06` total RCM | to be verified |
+| NITC-11 | `ITC as per GSTR-2B` `R667` (`Totaling Cross Check`) | Cross-check displays `IGST -₹ 21,424.25`, `CGST -₹ 3,186.93`, `SGST -₹ 3,186.93` (equal in magnitude to `ITC Reclaimed` in `R664`). | `₹ 27,798.11` | to be verified |
+| NITC-12 | `ITC Reversal & Reclaimed Workin` `R11` (`Jun'26`) vs `IRW R95` + `2B R661` | Closing `CGST/SGST` (`₹ 2,555`) matches `2,560.46 + (-5.07) = 2,555.39` rounded; closing `IGST` (`₹ 17,539`) differs from `8,497.21 + 4,982.94 = 13,480.15`. Also `Jun'26` `ITC Claimed` (`1,621,362 / 67,312 / 67,312`) is hardcoded and differs from `GSTR-3B` `IV.1(e) − Reclaimed` (`1,614,589.47 / 64,759.27 / 64,759.27`). | `₹ 4,058.85` IGST pool diff | to be verified |
+| NITC-13 | Workbook headers / labels | Minor source typos preserved as-is unless mapped in model metadata: `"DIFFFERENCE"`, `"DISCRPATION"`, `"Remakks"`, `"Advances Recieved"`, `"Interest pain in cash"`, `"electrnic commerce operator"`, `"Exampted"`, `"ITC Reversal & Reclaimed Workin"` (31-char Excel sheet-name limit). | Text labels | informational |

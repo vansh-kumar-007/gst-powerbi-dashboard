@@ -1,0 +1,56 @@
+/// Calendar for NITC HR (2025-12-01 to 2026-06-30), covering Jun'26 return and Dec'25-Jun'26 reversal pool history. No relationship to Needle India.
+table NITC_DimDate
+	lineageTag: 0538e82e-6be4-4c72-b91a-1d03c5c08890
+	dataCategory: Time
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: dd mmm yyyy
+		lineageTag: f257ae90-17db-4d9f-8acf-ee613dc9aa37
+		summarizeBy: none
+		sourceColumn: [Date]
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column MonthStart
+		dataType: dateTime
+		formatString: mmm yyyy
+		lineageTag: 51afdb6b-fa96-4ce5-81c9-e781cb749c1a
+		summarizeBy: none
+		sourceColumn: [MonthStart]
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column MonthLabel
+		dataType: string
+		lineageTag: d030cd21-77a3-432e-8511-8e8b2089d53c
+		summarizeBy: none
+		sourceColumn: [MonthLabel]
+		sortByColumn: YearMonthKey
+
+	column YearMonthKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: d8ec8227-4a49-4a85-9133-44748eaf6183
+		summarizeBy: none
+		sourceColumn: [YearMonthKey]
+
+	column FY
+		dataType: string
+		lineageTag: 6a6cfca7-2731-44a3-8c18-b4610a410533
+		summarizeBy: none
+		sourceColumn: [FY]
+
+	partition NITC_DimDate = calculated
+		mode: import
+		source =
+				ADDCOLUMNS (
+				    CALENDAR ( DATE ( 2025, 12, 1 ), DATE ( 2026, 6, 30 ) ),
+				    "MonthStart", DATE ( YEAR ( [Date] ), MONTH ( [Date] ), 1 ),
+				    "MonthLabel", FORMAT ( [Date], "mmm'yy" ),
+				    "YearMonthKey", YEAR ( [Date] ) * 100 + MONTH ( [Date] ),
+				    "FY", IF ( MONTH ( [Date] ) >= 4, "FY " & YEAR ( [Date] ) & "-" & RIGHT ( YEAR ( [Date] ) + 1, 2 ), "FY " & ( YEAR ( [Date] ) - 1 ) & "-" & RIGHT ( YEAR ( [Date] ), 2 ) )
+				)
+
