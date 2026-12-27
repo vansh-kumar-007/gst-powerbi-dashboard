@@ -537,6 +537,40 @@ table _Measures_NI
 		displayFolder: ITC Reconciliation
 		lineageTag: a5f7cdb7-46a3-4540-aa89-a9671ece4fc7
 
+	/// Cr/L/₹ formatted Invoice Value for KPI cards.
+	measure 'NI Invoice Value (Display)' =
+			VAR _v = [NI Invoice Value]
+			VAR _abs = ABS ( _v )
+			VAR _sign = IF ( _v < 0, "-", "" )
+			RETURN
+			    IF (
+			        ISBLANK ( _v ),
+			        BLANK (),
+			        SWITCH (
+			            TRUE (),
+			            _abs >= 10000000, _sign & "₹ " & FORMAT ( _abs / 10000000, "#,0.00" ) & " Cr",
+			            _abs >= 100000, _sign & "₹ " & FORMAT ( _abs / 100000, "#,0.00" ) & " L",
+			            _sign & "₹ " & FORMAT ( _abs, "#,0.00" )
+			        )
+			    )
+		displayFolder: Sales
+		lineageTag: 342237f7-87c6-4bc6-a0f5-dba275552409
+
+	/// Monthly sales in Lakhs returning 0 for empty FY months so Apr'25-Mar'26 displays on axis (Oct & Nov 2025 have no sales entries).
+	measure 'NI Monthly Sales Chart (L)' =
+			VAR _v = [NI Total Sales (L)]
+			RETURN
+			    IF ( NOT ISEMPTY ( 'NI_DimDate' ), COALESCE ( _v, 0 ), BLANK () )
+		formatString: """₹""\ #,0.00"" L"";-""₹""\ #,0.00"" L"";""₹""\ 0.00"" L"""
+		displayFolder: Sales
+		lineageTag: 4ab56948-0357-4145-85c1-946006e1d209
+
+	/// Supply-type/slab taxable value scaled in Lakhs for chart axes.
+	measure 'NI Slab Taxable (L)' = DIVIDE ( [NI Slab Taxable], 100000 )
+		formatString: """₹""\ #,0.00"" L"";-""₹""\ #,0.00"" L"";""₹""\ 0.00"" L"""
+		displayFolder: Sales
+		lineageTag: c0580e1d-5e04-4da5-9c5c-d4d43331236a
+
 	column _Hidden
 		dataType: string
 		isHidden
