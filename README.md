@@ -1,6 +1,6 @@
 # GST Compliance & Reconciliation Analytics — Power BI Dashboard
 
-> **Status: Work in progress** — Phase 1 (dual-island data model and measures) is verified live in Power BI Desktop. All four Needle India redesigned pages (`NI | Overview`, `NI | Sales & Customers`, `NI | ITC & Suppliers`, `NI | Recon, Tax & RCM`) and the first NITC HR page (`NITC | Overview`, Royal Indigo `#1D4ED8`) are built, validated (`0` errors), and linked. Three planned NITC HR pages remain (`Sales & Exports`, `ITC & GSTR-2B`, `Tax & Recon`).
+> **Status: Work in progress** — Phase 1 (dual-island data model and measures) is verified live in Power BI Desktop. All four Needle India redesigned pages (`NI | Overview`, `NI | Sales & Customers`, `NI | ITC & Suppliers`, `NI | Recon, Tax & RCM`) and the first two NITC HR pages (`NITC | Overview`, `NITC | Sales & Exports`, Royal Indigo `#1D4ED8`) are built, validated (`0` errors), and linked. Two planned NITC HR pages remain (`ITC & GSTR-2B`, `Tax & Recon`).
 
 A Power BI Project (`PBIP` / `PBIR` / `TMDL`) analytics dashboard. Built after my June-July 2026 internship at SSAR & Associates, using workbooks I worked on there, with AI assistance. It tracks GST outward supplies, Input Tax Credit (ITC), Reverse Charge Mechanism (RCM), tax payment settlement, and return reconciliations across two separate clients:
 
@@ -24,22 +24,23 @@ In Indian GST compliance, reconciling accounting books (e.g., Busy) against file
 
 ---
 
-## Report Pages (Currently Built: 8)
+## Report Pages (Currently Built: 9)
 
 Only pages that currently exist in `GST_AI.Report` are listed below:
 
 | Page | Client | Period | Status & Contents |
 |---|---|---|---|
-| **NI \| Overview** | Needle India | FY 2025-26 | **Redesigned (linked).** Custom theme (`GSTAuditTheme-3e8a1b5c.json`), dark navy left navigation rail (all 4 NI pages + `NITC \| Overview` linked), header badge, 5 KPI cards (`Cr`/`L`/`₹` with exact-₹ hover tooltips), `Monthly Sales (₹ Lakhs)` column chart (noting Oct & Nov 2025 have no sales entries), `ITC Closing Balance: Books vs GSTR-3B (₹ Lakhs)` line chart (`Books` / `GSTR-3B` legend), and 3 inset exception callout cards marked `to be verified`. |
+| **NI \| Overview** | Needle India | FY 2025-26 | **Redesigned (linked).** Custom theme (`GSTAuditTheme-3e8a1b5c.json`), dark navy left navigation rail (all 6 built pages linked), header badge, 5 KPI cards (`Cr`/`L`/`₹` with exact-₹ hover tooltips), `Monthly Sales (₹ Lakhs)` column chart (noting Oct & Nov 2025 have no sales entries), `ITC Closing Balance: Books vs GSTR-3B (₹ Lakhs)` line chart (`Books` / `GSTR-3B` legend), and 3 inset exception callout cards marked `to be verified`. |
 | **NI \| Sales & Customers** | Needle India | FY 2025-26 | **Built (linked).** Same design system and nav rail, `Month` and `Party` dropdown slicers (`80px`), 5 KPI cards (`Taxable Sales`, `Output Tax`, `Invoice Value`, `Distinct Docs`, `IGST Diff`), full 12-month `Monthly Sales: Apr 2025 to Mar 2026 (₹ Lakhs)` chart (`Oct'25` & `Nov'25` shown at `₹ 0.0 L`), `Sales by Customer` (all 7 parties, unclipped), `Supply Type & Tax Slab Mix` (all 7 slabs, unclipped), and `Books vs GSTR-1 vs GSTR-3B Tie-Out (Exact ₹)` table (`totals: false`). |
 | **NI \| ITC & Suppliers** | Needle India | FY 2025-26 | **Built (linked).** Same design system and nav rail, `ITC Category` and `Pending Status` dropdown slicers (`80px`), 5 KPI cards (`Total Non-RCM ITC`, `Capital Goods ITC`, `Input Goods/Services`, `Remaining Unclaimed ITC`, `Not Received (to be verified)`), `Capital Goods vs Input G/S (₹ Lakhs)` (2 bars), `Remaining Unclaimed ITC by Status (Exact ₹)` (3 bars), `Top 10 Suppliers by Non-RCM ITC (₹ Lakhs)` (raw Excel spellings preserved, incl. `Pro Shield Security Solutions` & `Proshield Security Solutions Pvt Ltd`), and `Remaining Unclaimed ITC Invoices — FY 2025-26 (Exact ₹)` (all 10 rows, no scrollbar, Total row: `₹ 64,518.50` taxable / `₹ 11,129.74` ITC). |
 | **NI \| Recon, Tax & RCM** | Needle India | FY 2025-26 | **Built & verified (linked).** Same design system and nav rail (no cross-table header slicer so the FY bridge always ties), 5 KPI cards (`Opening ITC Diff`, `Input Diff (Busy − 3B)`, `Closing ITC Gap`, `RCM Tax (Sheet)`, `RCM Recon Diff`), `ITC Closing Gap Bridge` (`waterfallChart`, steps 1–3 with native Total = `₹ 23,304.72`, `OutsideEnd` labels), `Monthly Input ITC: Busy vs GSTR-3B & Variance (₹ Lakhs)` combo chart, `RCM Tax by Expense Account` (all 3 bars unclipped), `Anna Naumova` inset open-item card (`to be verified`, no cause stated), and `Monthly Recon, Closing Balances & RCM (Exact ₹)` 12-month table (`totals: false` — no totals on running balances). |
-| **NITC \| Overview** | NITC HR | June 2026 | **New (Royal Indigo `#1D4ED8`, linked).** June 2026 return only, strictly isolated from Needle India. 6 KPI cards (`Taxable Value`, `Output Tax`, `Net ITC (3B)`, `Paid via ITC`, `Cash Paid (RCM)`, `Net Documents = 1,741`), `Sales Mix by Type` bar chart + `%` share table (`Exports 79.28%`, `B2B 14.58%`, `Exempt 6.14%`, `B2C 0.00%`), `Tax Settlement: ITC vs Cash` bar chart + `GSTR-3B Settlement Split` table (`99.63%` ITC / `0.37%` cash), and 3 open-item cards marked `to be verified`. *(Final `184px / 168px` chart/table rebalance saved on disk with `0` errors; screenshot refresh pending next Desktop reopen.)* |
+| **NITC \| Overview** | NITC HR | June 2026 | **Built & verified (Royal Indigo `#1D4ED8`, linked).** June 2026 return only, strictly isolated from Needle India. 6 KPI cards (`Taxable Value`, `Output Tax`, `Net ITC (3B)`, `Paid via ITC`, `Cash Paid (RCM)`, `Net Documents = 1,741`), `Sales Mix by Type` bar chart (all 4 bars incl. `B2C`, zero scrollbar) + `%` share table (all 4 rows + Total, zero scrollbar), `Tax Settlement: ITC vs Cash` bar chart + `GSTR-3B Settlement Split` table (`99.63%` ITC / `0.37%` cash), and 3 open-item cards marked `to be verified`. |
+| **NITC \| Sales & Exports** | NITC HR | June 2026 | **New (Royal Indigo `#1D4ED8`, linked).** `Supply Category` & `Buyer / Export` slicers (`80px`), 5 KPI cards (`Taxable Sales`, `EXPWOP`, `EXPWP`, `Portal Diff = ₹ 92,106.00`, `Net Docs = 1,741`), `Sales by Supply Category`, `Top 6 Buyers & Export Buckets`, `Top 10 HSN Codes` (all 10 unclipped), `EXPWOP Invoices Differing from Portal` (4 net-variance invoices, Total `₹ 33,12,562 / ₹ 32,20,456 / ₹ 92,106.00`), and `Documents Issued — Table 13` (4 doc types + Total `1,763 / 22 / 1,741`). *(Top-row `h: 186px` charts currently scroll the 5th category `B2CS` and buyers #5–6 `BALAJI IMPEX` & `SADIL GARMENTS`; next polish pass will expand top row height.)* |
 | **Sales Overview** | Needle India | FY 2025-26 | **Legacy page (repointed, layout pending redesign).** KPI cards (`NI Total Sales`, `NI Total Tax`, `NI Line Count`), monthly sales column chart, sales by customer bar chart, and `Party` dropdown slicer. |
 | **ITC Reconciliation** | Needle India | FY 2025-26 | **Legacy page (repointed, `$`→`₹` fixed, layout pending redesign).** `NI Closing Gap` card, monthly closing-gap column chart, and monthly ledger table (`Books Balance`, `GSTR-3B Balance`, `Gap` — all in `₹`). |
 | **NITC Sales Mix** | NITC HR | June 2026 | **Legacy page (repointed, layout pending redesign).** `NITC Outward Taxable` card (full number), clustered bar chart of `Sales Type` by `Taxable Value` (sorted largest first with data labels), and legacy footer note. Bars temporarily inherit the theme's Needle India teal (`#0F766E`) until NITC HR pages override to Royal Indigo (`#1D4ED8`). |
 
-The Filters pane is collapsed globally (`expanded = false`, `visible = true`) across all 8 pages.
+The Filters pane is collapsed globally (`expanded = false`, `visible = true`) across all 9 pages.
 
 ### Screenshots & PDF Export
 
@@ -57,7 +58,9 @@ The Filters pane is collapsed globally (`expanded = false`, `visible = true`) ac
 
 #### NITC | Overview
 ![NITC | Overview](screenshots/nitc-overview.png)
-*(Note: captured just before the final `184px / 168px` chart/table rebalance saved on disk to show the `B2C` bar alongside all 4 table rows without scrollbars.)*
+
+#### NITC | Sales & Exports
+![NITC | Sales & Exports](screenshots/nitc-sales-exports.png)
 
 #### Sales Overview (Legacy)
 ![Sales Overview](screenshots/sales-overview.png)
@@ -76,7 +79,7 @@ The Filters pane is collapsed globally (`expanded = false`, `visible = true`) ac
 
 All Excel queries read from a single Power Query folder parameter: **`pSourceFolder`** (`GST_AI.SemanticModel/definition/expressions.tmdl`). Auto Date/Time is disabled (`__PBI_TimeIntelligenceEnabled = 0`) and replaced with explicit marked Date tables.
 
-**Total:** 22 tables · 119 measures · 6 active one-direction (`* → 1`) relationships · **0 cross-client relationships**.
+**Total:** 22 tables · 126 measures · 6 active one-direction (`* → 1`) relationships · **0 cross-client relationships**.
 
 ### Island 1 — Needle India (`NI_*`, FY 2025-26)
 
@@ -110,7 +113,7 @@ All Excel queries read from a single Power Query folder parameter: **`pSourceFol
 | `NITC_ITCReversalTrend` | Fact — monthly reversal/reclaim pool (`Dec'25–Jun'26`, 7 active months) | `ITC Reversal & Reclaimed Workin` |
 | `NITC_GSTR3B_Summary` | Summary — statutory Tables `I`, `III`, `IV`, `VII` extract (23 rows) | `GST-R3B` |
 | `NITC_PaymentSplit` | 2-row helper — June 2026 GSTR-3B settlement split (`Paid via ITC`, `Paid in Cash`) | Generated (DAX) |
-| `_Measures_NITC` | Measure table (51 measures, incl. scaled `(L)` / `(Cr)` and `(Display)` variants) | Generated (DAX) |
+| `_Measures_NITC` | Measure table (58 measures, incl. scaled `(L)` / `(Cr)` and `(Display)` variants) | Generated (DAX) |
 
 **Relationships:** `NITC_Outward[InvoiceDate] → NITC_DimDate[Date]`, `NITC_RCM[InvoiceDate] → NITC_DimDate[Date]`, `NITC_ITCReversalTrend[ReturnMonth] → NITC_DimDate[Date]`.
 
@@ -123,8 +126,8 @@ All Excel queries read from a single Power Query folder parameter: **`pSourceFol
 - **Reconciliation & Bridge:** `NI Opening Bal Gap` (`+₹ 39,401.89`), `NI Input Gap (Busy - 3B)` (`−₹ 16,095.48`) / `(L)`, `NI Output Gap (Busy - 3B)` (`+₹ 1.69`), `NI Output Bridge Impact` (`−₹ 1.69` — reduces closing gap), `NI Closing Bal Books` / `(L)`, `NI Closing Bal 3B` / `(L)`, `NI Closing Gap` (`+₹ 23,304.72`, non-additive), `NI Gap Bridge Value`, `NI Gap Bridge Waterfall` (steps 1–3 only for native waterfall Total), `NI Recon Books vs GSTR1 IGST Diff` (`−₹ 0.03`)
 - **ITC Suppliers, RCM & Pending:** `NI Non-RCM ITC`, `NI CapGoods ITC` / `(Display)`, `NI Input GS ITC` / `(Display)`, `NI Top 10 Supplier ITC (L)`, `NI Purchase Taxable`, `NI Supplier Count`, `NI RCM Taxable`, `NI RCM Tax`, `NI Recon RCM Tax`, `NI RCM Recon Diff`, `NI Pending ITC`, `NI Pending Taxable`, `NI Pending At-Risk ITC`
 
-### NITC HR (`_Measures_NITC` — 51 measures)
-- **Outward Sales & HSN/Docs:** `NITC Outward Taxable`, `NITC Outward Tax`, `NITC Outward Share (%)`, `NITC Invoice Count` (70), `NITC EXPWP Taxable`, `NITC EXPWOP Taxable`, `NITC EXPWOP Portal Diff` (`₹ 92,106.00`), `NITC HSN Taxable`, `NITC Total Docs Issued` (1,763), `NITC Cancelled Docs` (22), `NITC Net Docs Issued` (1,741)
+### NITC HR (`_Measures_NITC` — 58 measures)
+- **Outward Sales & HSN/Docs:** `NITC Outward Taxable`, `NITC Outward Tax`, `NITC Outward Share (%)`, `NITC Invoice Count` (70), `NITC EXPWP Taxable` / `(Display)`, `NITC EXPWOP Taxable` / `(Display)`, `NITC EXPWOP Portal Diff` (`₹ 92,106.00`), `NITC Export Net Variance`, `NITC ExpDiff Books`, `NITC ExpDiff Portal`, `NITC Top 6 Buyer Taxable (L)`, `NITC Top 10 HSN Taxable (L)`, `NITC HSN Taxable`, `NITC Total Docs Issued` (1,763), `NITC Cancelled Docs` (22), `NITC Net Docs Issued` (1,741)
 - **ITC, GSTR-2B & Reversal Pool:** `NITC 2B Raw Taxable`, `NITC 2B Raw Tax`, `NITC 2B Doc Count` (641), `NITC 3B Gross ITC`, `NITC 3B Reversed ITC`, `NITC 3B Net ITC`, `NITC 3B Reclaimed ITC`, `NITC IRW Reclaimed Tax`, `NITC IRW Reversed Others Tax`, `NITC IRR Closing Bal` (non-additive)
 - **Tax Payment & RCM:** `NITC Fwd Tax Payable`, `NITC Paid via ITC`, `NITC Payment Split Amount`, `NITC Payment Split Share (%)`, `NITC RCM Taxable`, `NITC RCM Tax (Exact)`, `NITC RCM Payable (3B)`, `NITC Paid in Cash`, `NITC Interest & Late Fee`
 
@@ -137,11 +140,11 @@ All Excel queries read from a single Power Query folder parameter: **`pSourceFol
 | Excel formula error audit | **Passed** | All 24 sheets across all 3 source workbooks inspected; **0 formula errors**. |
 | Power Query M syntax fixes & live Desktop load | **Passed** | Fixed unquoted `[#"Closing Balance Books"]` / `[#"Closing Balance GSTR-3B"]` (`Invalid identifier.`), `Table.TransformColumnTypes` list nesting in `NI_GSTReconMonthly`, and `List.Combine` / extra `)` in `NITC_GSTR3B_Summary` & `NITC_ITCReversalTrend`. Model opens and refreshes cleanly in Power BI Desktop. |
 | Currency format cleanup | **Passed** | All 15 `\$` / `en-US` columns in `NI_GSTReconMonthly` changed to `₹` / `en-IN`. Verified via `INFO.COLUMNS()`: **0 columns** across the model contain `$`. |
-| Live refresh, measures & relationships | **Passed** | 22 tables loaded, **119 / 119 measures** in `State = 1` (`ErrorMessage = null`), 6 active single-direction relationships, **0 orphan dates, 0 blank dates**, 0 cross-client links. (`NI Gap Bridge Value` is intentionally `BLANK()` at grand total; `NI Gap Bridge Waterfall` returns steps 1–3 so native waterfall Total = `23,304.72`.) |
-| Excel detail-row vs DAX control totals | **Passed** | Every control total recalculated from raw Excel detail rows matched live DAX to the paisa (including `NI Output Bridge Impact = -1.69` → `NI Closing Gap = 23,304.72`, `NI Total Sales = 60,550,600.56`, `NI Non-RCM ITC = 4,772,251.52`, `NI CapGoods ITC = 414,469.16`, `NI Input GS ITC = 4,357,782.36`, `NI Pending Taxable = 64,518.50`, `NI Pending ITC = 11,129.74`, `NI RCM Tax = 120,606.20`, `NI Recon RCM Tax = 96,428.20`, `NI RCM Recon Diff = -24,178.00`, `NITC Outward Taxable = 42,934,965.00`, `NITC 3B Net ITC = 1,782,774.50`, `NITC Paid via ITC = 1,699,085.00`, `NITC Paid in Cash = 6,234.00`, `NITC Net Docs Issued = 1,741`). |
+| Live refresh, measures & relationships | **Passed** | 22 tables loaded, **126 / 126 measures** in `State = 1` (`ErrorMessage = null`), 6 active single-direction relationships, **0 orphan dates, 0 blank dates**, 0 cross-client links. (`NI Gap Bridge Value` is intentionally `BLANK()` at grand total; `NI Gap Bridge Waterfall` returns steps 1–3 so native waterfall Total = `23,304.72`.) |
+| Excel detail-row vs DAX control totals | **Passed** | Every control total recalculated from raw Excel detail rows matched live DAX to the paisa (including `NI Output Bridge Impact = -1.69` → `NI Closing Gap = 23,304.72`, `NI Total Sales = 60,550,600.56`, `NI Non-RCM ITC = 4,772,251.52`, `NI CapGoods ITC = 414,469.16`, `NI Input GS ITC = 4,357,782.36`, `NI Pending Taxable = 64,518.50`, `NI Pending ITC = 11,129.74`, `NI RCM Tax = 120,606.20`, `NI Recon RCM Tax = 96,428.20`, `NI RCM Recon Diff = -24,178.00`, `NITC Outward Taxable = 42,934,965.00`, `NITC EXPWOP Taxable = 23,641,171.00`, `NITC EXPWP Taxable = 10,398,841.00`, `NITC Export Net Variance = 92,106.00` (`3,312,562` vs `3,220,456`), `NITC 3B Net ITC = 1,782,774.50`, `NITC Paid via ITC = 1,699,085.00`, `NITC Paid in Cash = 6,234.00`, `NITC Net Docs Issued = 1,741`). |
 | PBIR report validation | **Passed (with warnings)** | `powerbi-report-author validate` reported **0 errors**, 4 warnings (1 pre-existing `68px < 76px` dropdown slicer height on `Sales Overview`; 3 `PBIR_SCHEMA_UNREACHABLE` warnings for remote `3.5.0` / `2.2.0` / `2.16.0` schemas). |
-| Visual review (live Desktop screenshots) | **Passed (1 final PNG refresh)** | All 4 Needle India pages (`NI \| Overview`, `NI \| Sales & Customers`, `NI \| ITC & Suppliers`, `NI \| Recon, Tax & RCM`) verified at `--scale 2` with zero clipping or scrollbars. `NITC \| Overview` verified in Royal Indigo (`#1D4ED8`) with final `184px / 168px` chart/table rebalance saved on disk (`0` errors); refreshed PNG pending next reopen without saving. Legacy 3 pages render cleanly with collapsed Filters pane and `₹` values in `ITC Reconciliation`. |
-| Current screenshots in repo | **Passed** | All 8 current page PNGs in `screenshots/` embedded above (`NITC \| Overview` screenshot predates the final `184px / 168px` rebalance). |
+| Visual review (live Desktop screenshots) | **Passed (1 minor polish)** | All 4 Needle India pages and `NITC \| Overview` verified at `--scale 2` with zero clipping or scrollbars (including `B2C` bar and all 4 table rows on `NITC \| Overview`). `NITC \| Sales & Exports` shows all 10 HSN codes, 4 EXPWOP variance rows + Total, and 4 Table 13 doc rows + Total cleanly; top-row `h: 186px` bars scroll the 5th category (`B2CS`) and buyers #5–6 (`BALAJI IMPEX`, `SADIL GARMENTS`). Legacy 3 pages render cleanly with collapsed Filters pane and `₹` values in `ITC Reconciliation`. |
+| Current screenshots in repo | **Passed** | All 9 current page PNGs in `screenshots/` embedded above. |
 | PDF export | **Pending** | PDF export to be added later. |
 
 ### Known Visual Polish Items (Legacy Pages)
@@ -209,6 +212,7 @@ gst-powerbi-dashboard/
     ├── ni-recon-tax-rcm.png
     ├── ni-sales-customers.png
     ├── nitc-overview.png
+    ├── nitc-sales-exports.png
     ├── nitc-sales-mix.png
     └── sales-overview.png
 ```

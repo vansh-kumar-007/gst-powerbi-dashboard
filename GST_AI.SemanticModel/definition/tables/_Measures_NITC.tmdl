@@ -447,6 +447,105 @@ table _Measures_NITC
 		displayFolder: GSTR-3B & Payment
 		lineageTag: 9f46bd2c-8d7e-4a0f-9b6c-1d2e3f4a5b67
 
+	/// Cr/L/₹ formatted EXPWOP (exports without payment) taxable value.
+	measure 'NITC EXPWOP (Display)' =
+			VAR _v = [NITC EXPWOP Taxable]
+			VAR _abs = ABS ( _v )
+			VAR _sign = IF ( _v < 0, "-", "" )
+			RETURN
+			    IF (
+			        ISBLANK ( _v ),
+			        BLANK (),
+			        SWITCH (
+			            TRUE (),
+			            _abs >= 10000000, _sign & "₹ " & FORMAT ( _abs / 10000000, "#,0.00" ) & " Cr",
+			            _abs >= 100000, _sign & "₹ " & FORMAT ( _abs / 100000, "#,0.00" ) & " L",
+			            _sign & "₹ " & FORMAT ( _abs, "#,0.00" )
+			        )
+			    )
+		displayFolder: Sales
+		lineageTag: 1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d
+
+	/// Cr/L/₹ formatted EXPWP (exports with payment) taxable value.
+	measure 'NITC EXPWP (Display)' =
+			VAR _v = [NITC EXPWP Taxable]
+			VAR _abs = ABS ( _v )
+			VAR _sign = IF ( _v < 0, "-", "" )
+			RETURN
+			    IF (
+			        ISBLANK ( _v ),
+			        BLANK (),
+			        SWITCH (
+			            TRUE (),
+			            _abs >= 10000000, _sign & "₹ " & FORMAT ( _abs / 10000000, "#,0.00" ) & " Cr",
+			            _abs >= 100000, _sign & "₹ " & FORMAT ( _abs / 100000, "#,0.00" ) & " L",
+			            _sign & "₹ " & FORMAT ( _abs, "#,0.00" )
+			        )
+			    )
+		displayFolder: Sales
+		lineageTag: 2b3c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d6e
+
+	/// Top 10 HSN codes by taxable value (scaled in Lakhs) for bar chart without PBIR TopN aggregation bug.
+	measure 'NITC Top 10 HSN Taxable (L)' =
+			VAR _rk = RANKX ( ALLSELECTED ( 'NITC_HSNSummary'[HSN] ), [NITC HSN Taxable], , DESC, DENSE )
+			RETURN
+			    IF ( NOT ISBLANK ( [NITC HSN Taxable] ) && _rk <= 10, DIVIDE ( [NITC HSN Taxable], 100000 ), BLANK () )
+		formatString: """₹""\ #,0.00"" L"";-""₹""\ #,0.00"" L"";""₹""\ 0.00"" L"""
+		displayFolder: HSN & Docs
+		lineageTag: 3c4d5e6f-7a8b-4c9d-0e1f-2a3b4c5d6e7f
+
+	/// Top 6 parties/export buckets by outward taxable value (scaled in Lakhs).
+	measure 'NITC Top 6 Buyer Taxable (L)' =
+			VAR _rk = RANKX ( ALLSELECTED ( 'NITC_Outward'[Party] ), [NITC Outward Taxable], , DESC, DENSE )
+			RETURN
+			    IF ( NOT ISBLANK ( [NITC Outward Taxable] ) && _rk <= 6, DIVIDE ( [NITC Outward Taxable], 100000 ), BLANK () )
+		formatString: """₹""\ #,0.00"" L"";-""₹""\ #,0.00"" L"";""₹""\ 0.00"" L"""
+		displayFolder: Sales
+		lineageTag: 4d5e6f7a-8b9c-4d0e-1f2a-3b4c5d6e7f80
+
+	/// Net EXPWOP Books - Portal taxable variance; hides 0-net OK multi-rate continuation pairs.
+	measure 'NITC Export Net Variance' =
+			VAR _d = CALCULATE ( SUM ( 'NITC_Outward'[PortalDiff] ), 'NITC_Outward'[SupplyCategory] = "EXPWOP" )
+			RETURN
+			    IF ( ABS ( _d ) > 0.005, _d, BLANK () )
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		displayFolder: Reconciliation
+		lineageTag: 5e6f7a8b-9c0d-4e1f-2a3b-4c5d6e7f8091
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	/// Books taxable value only for EXPWOP invoices with non-zero net Portal variance (totals 3,312,562.00).
+	measure 'NITC ExpDiff Books' =
+			SUMX (
+			    VALUES ( 'NITC_Outward'[InvoiceNo] ),
+			    IF (
+			        ABS ( CALCULATE ( SUM ( 'NITC_Outward'[PortalDiff] ), 'NITC_Outward'[SupplyCategory] = "EXPWOP" ) ) > 0.005,
+			        CALCULATE ( [NITC Outward Taxable], 'NITC_Outward'[SupplyCategory] = "EXPWOP" ),
+			        BLANK ()
+			    )
+			)
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		displayFolder: Reconciliation
+		lineageTag: 6f7a8b9c-0d1e-4f2a-3b4c-5d6e7f8091a2
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	/// Portal taxable value only for EXPWOP invoices with non-zero net Portal variance (totals 3,220,456.00).
+	measure 'NITC ExpDiff Portal' =
+			SUMX (
+			    VALUES ( 'NITC_Outward'[InvoiceNo] ),
+			    IF (
+			        ABS ( CALCULATE ( SUM ( 'NITC_Outward'[PortalDiff] ), 'NITC_Outward'[SupplyCategory] = "EXPWOP" ) ) > 0.005,
+			        CALCULATE ( SUM ( 'NITC_Outward'[PortalTaxable] ), 'NITC_Outward'[SupplyCategory] = "EXPWOP" ),
+			        BLANK ()
+			    )
+			)
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		displayFolder: Reconciliation
+		lineageTag: 7a8b9c0d-1e2f-4a3b-4c5d-6e7f8091a2b3
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
 	column _Hidden
 		dataType: string
 		isHidden
