@@ -619,6 +619,25 @@ table _Measures_NI
 		displayFolder: Sales
 		lineageTag: c0580e1d-5e04-4da5-9c5c-d4d43331236a
 
+	/// Step deltas only (Opening, Input, Output = 3B - Busy) for native waterfallChart so its Total bar shows Closing ITC Gap (23,304.72) without double-counting.
+	measure 'NI Gap Bridge Waterfall' =
+			IF (
+			    SELECTEDVALUE ( 'NI_GapBridge'[StepOrder] ) IN { 1, 2, 3 },
+			    [NI Gap Bridge Value],
+			    BLANK ()
+			)
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		displayFolder: ITC Reconciliation
+		lineageTag: 9f4e2a1b-7c8d-4e3f-9b2a-1d5c7e8f9a01
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	/// Monthly ITC input variance (Busy - GSTR-3B) scaled in Lakhs for combo chart line overlay.
+	measure 'NI Input Gap (L)' = DIVIDE ( [NI Input Gap (Busy - 3B)], 100000 )
+		formatString: """₹""\ #,0.00"" L"";-""₹""\ #,0.00"" L"";""₹""\ 0.00"" L"""
+		displayFolder: ITC Reconciliation
+		lineageTag: 8e3d1b0a-6b7c-4d2e-8a1f-0c4b6d7e8f02
+
 	column _Hidden
 		dataType: string
 		isHidden
