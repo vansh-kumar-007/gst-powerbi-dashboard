@@ -537,6 +537,54 @@ table _Measures_NI
 		displayFolder: ITC Reconciliation
 		lineageTag: a5f7cdb7-46a3-4540-aa89-a9671ece4fc7
 
+	/// Cr/L/₹ formatted Capital Goods ITC.
+	measure 'NI CapGoods ITC (Display)' =
+			VAR _v = [NI CapGoods ITC]
+			VAR _abs = ABS ( _v )
+			VAR _sign = IF ( _v < 0, "-", "" )
+			RETURN
+			    IF (
+			        ISBLANK ( _v ),
+			        BLANK (),
+			        SWITCH (
+			            TRUE (),
+			            _abs >= 10000000, _sign & "₹ " & FORMAT ( _abs / 10000000, "#,0.00" ) & " Cr",
+			            _abs >= 100000, _sign & "₹ " & FORMAT ( _abs / 100000, "#,0.00" ) & " L",
+			            _sign & "₹ " & FORMAT ( _abs, "#,0.00" )
+			        )
+			    )
+		displayFolder: ITC Suppliers
+
+	/// Cr/L/₹ formatted Input Goods/Services ITC.
+	measure 'NI Input GS ITC (Display)' =
+			VAR _v = [NI Input GS ITC]
+			VAR _abs = ABS ( _v )
+			VAR _sign = IF ( _v < 0, "-", "" )
+			RETURN
+			    IF (
+			        ISBLANK ( _v ),
+			        BLANK (),
+			        SWITCH (
+			            TRUE (),
+			            _abs >= 10000000, _sign & "₹ " & FORMAT ( _abs / 10000000, "#,0.00" ) & " Cr",
+			            _abs >= 100000, _sign & "₹ " & FORMAT ( _abs / 100000, "#,0.00" ) & " L",
+			            _sign & "₹ " & FORMAT ( _abs, "#,0.00" )
+			        )
+			    )
+		displayFolder: ITC Suppliers
+
+	/// Top 10 raw supplier names ranked by Non-RCM ITC (in Lakhs) within current filter context.
+	measure 'NI Top 10 Supplier ITC (L)' =
+			IF (
+			    HASONEVALUE ( 'NI_ITCBifurcation'[Particulars] ),
+			    VAR _rk = RANKX ( ALLSELECTED ( 'NI_ITCBifurcation'[Particulars] ), [NI Non-RCM ITC], , DESC, DENSE )
+			    RETURN
+			        IF ( _rk <= 10, [NI Non-RCM ITC (L)], BLANK () ),
+			    [NI Non-RCM ITC (L)]
+			)
+		formatString: """₹""\ #,0.00"" L"";-""₹""\ #,0.00"" L"";""₹""\ 0.00"" L"""
+		displayFolder: ITC Suppliers
+
 	/// Cr/L/₹ formatted Invoice Value for KPI cards.
 	measure 'NI Invoice Value (Display)' =
 			VAR _v = [NI Invoice Value]
