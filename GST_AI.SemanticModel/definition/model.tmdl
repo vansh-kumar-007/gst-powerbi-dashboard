@@ -33,6 +33,7 @@ ref table NITC_GSTR2B
 ref table NITC_ITCReclaimedDetail
 ref table NITC_ITCReversalTrend
 ref table NITC_GSTR3B_Summary
+ref table NITC_PaymentSplit
 ref table _Measures_NITC
 
 ref cultureInfo en-US

@@ -423,6 +423,30 @@ table _Measures_NITC
 
 		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
 
+	/// GSTR-3B June 2026 settlement amount by mode (Paid via ITC vs Paid in Cash).
+	measure 'NITC Payment Split Amount' =
+			SWITCH (
+			    SELECTEDVALUE ( 'NITC_PaymentSplit'[ModeOrder] ),
+			    1, [NITC Paid via ITC],
+			    2, [NITC Paid in Cash],
+			    [NITC Paid via ITC] + [NITC Paid in Cash]
+			)
+		formatString: "₹"\ #,0.00;-"₹"\ #,0.00;"₹"\ 0.00
+		displayFolder: GSTR-3B & Payment
+		lineageTag: 8e35ac1b-7c6d-4f9e-8a5b-0c1d2e3f4a56
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	/// Share of June 2026 GSTR-3B tax settlement paid via ITC vs Cash.
+	measure 'NITC Payment Split Share (%)' =
+			DIVIDE (
+			    [NITC Payment Split Amount],
+			    [NITC Paid via ITC] + [NITC Paid in Cash]
+			)
+		formatString: 0.00%
+		displayFolder: GSTR-3B & Payment
+		lineageTag: 9f46bd2c-8d7e-4a0f-9b6c-1d2e3f4a5b67
+
 	column _Hidden
 		dataType: string
 		isHidden

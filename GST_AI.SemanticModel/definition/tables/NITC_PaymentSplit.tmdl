@@ -1,0 +1,37 @@
+/// Two-row helper table for NITC HR June 2026 GSTR-3B tax settlement split (Paid via ITC vs Paid in Cash). Strictly isolated from Needle India.
+table NITC_PaymentSplit
+	lineageTag: 4a91c8d7-3e2f-4b5a-8c1d-6e7f8a9b0c12
+
+	column Mode
+		dataType: string
+		lineageTag: 5b02d9e8-4f3a-4c6b-9d2e-7f8a9b0c1d23
+		summarizeBy: none
+		sourceColumn: [Mode]
+		sortByColumn: ModeOrder
+
+	column SourceTable
+		dataType: string
+		lineageTag: 6c13eaf9-5a4b-4d7c-ae3f-8a9b0c1d2e34
+		summarizeBy: none
+		sourceColumn: [SourceTable]
+
+	column ModeOrder
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 7d24fb0a-6b5c-4e8d-bf4a-9b0c1d2e3f45
+		summarizeBy: none
+		sourceColumn: [ModeOrder]
+
+	partition NITC_PaymentSplit = calculated
+		mode: import
+		source =
+				DATATABLE (
+				    "Mode", STRING,
+				    "SourceTable", STRING,
+				    "ModeOrder", INTEGER,
+				    {
+				        { "Paid via ITC", "Table VII.1 Fwd", 1 },
+				        { "Paid in Cash", "Table VII.2 RCM", 2 }
+				    }
+				)
