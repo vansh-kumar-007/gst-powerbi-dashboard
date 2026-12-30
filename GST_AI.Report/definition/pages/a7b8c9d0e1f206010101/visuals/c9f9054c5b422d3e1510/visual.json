@@ -1,10 +1,10 @@
 {
   "position": {
     "x": 618,
-    "y": 340,
+    "y": 352,
     "z": 400,
     "width": 646,
-    "height": 192,
+    "height": 188,
     "tabOrder": 400
   },
   "visual": {
@@ -44,7 +44,7 @@
               },
               "queryRef": "_Measures_NITC.NITC 2B Raw Tax",
               "nativeQueryRef": "NITC 2B Raw Tax",
-              "displayName": "2B Tax (\u20b9)"
+              "displayName": "2B Tax (₹)"
             }
           ]
         },
@@ -208,7 +208,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "6.8D"
+                  "Value": "6.5D"
                 }
               }
             },
@@ -233,21 +233,21 @@
             "preferredCategoryWidth": {
               "expr": {
                 "Literal": {
-                  "Value": "11D"
+                  "Value": "10D"
                 }
               }
             },
             "innerPadding": {
               "expr": {
                 "Literal": {
-                  "Value": "6L"
+                  "Value": "2L"
                 }
               }
             },
             "outerPadding": {
               "expr": {
                 "Literal": {
-                  "Value": "2L"
+                  "Value": "1L"
                 }
               }
             }
@@ -346,7 +346,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'GSTR-2B ITC by Bucket (Exact \u20b9)'"
+                  "Value": "'GSTR-2B ITC by Bucket (Exact ₹)'"
                 }
               }
             },
@@ -391,7 +391,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'5 buckets \u00b7 FLYWING CARGO 2B RCM-tag \u20b9 1,604.68 \u2014 to be verified'"
+                  "Value": "'5 buckets · FLYWING CARGO 2B RCM-tag ₹ 1,604.68 — to be verified'"
                 }
               }
             },
@@ -498,14 +498,14 @@
             "top": {
               "expr": {
                 "Literal": {
-                  "Value": "4D"
+                  "Value": "2D"
                 }
               }
             },
             "bottom": {
               "expr": {
                 "Literal": {
-                  "Value": "2D"
+                  "Value": "0D"
                 }
               }
             },

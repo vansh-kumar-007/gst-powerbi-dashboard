@@ -1,10 +1,10 @@
 {
   "position": {
-    "x": 982,
-    "y": 540,
+    "x": 956,
+    "y": 544,
     "z": 502,
-    "width": 282,
-    "height": 144,
+    "width": 308,
+    "height": 140,
     "tabOrder": 502
   },
   "visual": {
@@ -292,7 +292,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Reclaim Working \u2014 82 Rows (\u20b9)'"
+                  "Value": "'Reclaim (₹)'"
                 }
               }
             },
@@ -337,7 +337,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'22 reclaimed \u00b7 60 reversed \u00b7 to be verified'"
+                  "Value": "'22 recl · 60 rev (82)'"
                 }
               }
             },
@@ -444,7 +444,7 @@
             "top": {
               "expr": {
                 "Literal": {
-                  "Value": "4D"
+                  "Value": "2D"
                 }
               }
             },

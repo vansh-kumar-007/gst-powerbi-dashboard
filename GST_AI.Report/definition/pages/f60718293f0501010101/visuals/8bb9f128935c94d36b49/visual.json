@@ -1,10 +1,10 @@
 {
   "position": {
     "x": 12,
-    "y": 622,
+    "y": 656,
     "z": 100,
     "width": 136,
-    "height": 86,
+    "height": 50,
     "tabOrder": 100
   },
   "visual": {
@@ -22,32 +22,6 @@
                       "fontFamily": "Segoe UI",
                       "fontSize": "9px",
                       "color": "#94A3B8"
-                    }
-                  }
-                ],
-                "horizontalTextAlignment": "left"
-              },
-              {
-                "textRuns": [
-                  {
-                    "value": " ",
-                    "textStyle": {
-                      "fontFamily": "Segoe UI",
-                      "fontSize": "4px",
-                      "color": "#94A3B8"
-                    }
-                  }
-                ],
-                "horizontalTextAlignment": "left"
-              },
-              {
-                "textRuns": [
-                  {
-                    "value": "Outlined pages build next. Legacy tabs remain below.",
-                    "textStyle": {
-                      "fontFamily": "Segoe UI",
-                      "fontSize": "9px",
-                      "color": "#64748B"
                     }
                   }
                 ],

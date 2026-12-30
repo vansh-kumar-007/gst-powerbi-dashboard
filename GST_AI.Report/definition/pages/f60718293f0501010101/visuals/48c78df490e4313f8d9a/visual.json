@@ -3,7 +3,7 @@
     "x": 176,
     "y": 186,
     "z": 500,
-    "width": 274,
+    "width": 236,
     "height": 498,
     "tabOrder": 500
   },
@@ -360,7 +360,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Top 10 HSN Codes (\u20b9 Lakhs)'"
+                  "Value": "'Top 10 HSN Codes (₹ Lakhs)'"
                 }
               }
             },
@@ -405,7 +405,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Of 19 HSNs \u00b7 62044390 (6.84%) to be verified'"
+                  "Value": "'19 HSNs · 62044390 to be verified'"
                 }
               }
             },

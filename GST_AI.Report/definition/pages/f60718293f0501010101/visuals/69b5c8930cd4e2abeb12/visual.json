@@ -1,9 +1,9 @@
 {
   "position": {
-    "x": 460,
+    "x": 420,
     "y": 422,
     "z": 401,
-    "width": 314,
+    "width": 374,
     "height": 262,
     "tabOrder": 401
   },
@@ -222,7 +222,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "6.8D"
+                  "Value": "6.5D"
                 }
               }
             },
@@ -240,7 +240,7 @@
             "maxMarginFactor": {
               "expr": {
                 "Literal": {
-                  "Value": "48L"
+                  "Value": "50L"
                 }
               }
             },
@@ -360,7 +360,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Top 6 Buyers & Export Buckets (\u20b9 Lakhs)'"
+                  "Value": "'Top 6 Buyers & Export Buckets (₹ Lakhs)'"
                 }
               }
             },
@@ -405,7 +405,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Includes Export WOPAY/WPAY buckets \u00b7 Raw spellings kept \u00b7 Hover for exact \u20b9'"
+                  "Value": "'Raw spellings · Hover for exact ₹'"
                 }
               }
             },

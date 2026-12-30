@@ -1,10 +1,10 @@
 {
   "position": {
     "x": 618,
-    "y": 540,
+    "y": 544,
     "z": 501,
-    "width": 354,
-    "height": 144,
+    "width": 330,
+    "height": 140,
     "tabOrder": 501
   },
   "visual": {
@@ -307,7 +307,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'GSTR-2B Filing Periods (Exact \u20b9)'"
+                  "Value": "'GSTR-2B Periods (₹)'"
                 }
               }
             },
@@ -352,7 +352,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'615 Jun'26 + 26 prior-period filings'"
+                  "Value": "'615 Jun''26 · 26 prior'"
                 }
               }
             },
@@ -459,7 +459,7 @@
             "top": {
               "expr": {
                 "Literal": {
-                  "Value": "4D"
+                  "Value": "2D"
                 }
               }
             },

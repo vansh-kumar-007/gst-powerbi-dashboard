@@ -1,9 +1,9 @@
 {
   "position": {
-    "x": 784,
+    "x": 802,
     "y": 440,
     "z": 502,
-    "width": 480,
+    "width": 462,
     "height": 244,
     "tabOrder": 502
   },
@@ -307,7 +307,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Documents Issued \u2014 Table 13 (June 2026)'"
+                  "Value": "'Documents Issued — Table 13'"
                 }
               }
             },
@@ -352,7 +352,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'68 series rows \u00b7 40 RCM invoices vs 38 payment vouchers \u2014 to be verified'"
+                  "Value": "'68 series · 40 RCM inv vs 38 PV (to be verified)'"
                 }
               }
             },

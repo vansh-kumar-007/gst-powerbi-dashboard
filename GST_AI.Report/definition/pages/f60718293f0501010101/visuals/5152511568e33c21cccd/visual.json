@@ -1,9 +1,9 @@
 {
   "position": {
-    "x": 784,
+    "x": 802,
     "y": 186,
     "z": 501,
-    "width": 480,
+    "width": 462,
     "height": 244,
     "tabOrder": 501
   },
@@ -337,7 +337,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'EXPWOP Invoices Differing from Portal (Exact \u20b9)'"
+                  "Value": "'EXPWOP Portal Variances (₹)'"
                 }
               }
             },
@@ -382,7 +382,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'4 net-variance invoices (3 OK multi-rate pairs net to \u20b9 0) \u2014 to be verified'"
+                  "Value": "'4 net variances · to be verified'"
                 }
               }
             },

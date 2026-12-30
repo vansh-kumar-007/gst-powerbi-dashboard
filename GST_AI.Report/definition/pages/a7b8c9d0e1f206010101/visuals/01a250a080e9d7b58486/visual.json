@@ -4,7 +4,7 @@
     "y": 186,
     "z": 401,
     "width": 646,
-    "height": 146,
+    "height": 162,
     "tabOrder": 401
   },
   "visual": {
@@ -297,7 +297,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "7.5D"
+                  "Value": "7D"
                 }
               }
             },
@@ -309,6 +309,13 @@
                       "Value": "'#334155'"
                     }
                   }
+                }
+              }
+            },
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
                 }
               }
             }
@@ -473,7 +480,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'ITC Reversal & Reclaim Pool: Dec'25 \u2013 Jun'26 (Exact \u20b9)'"
+                  "Value": "'ITC Reversal & Reclaim Pool: Dec''25 – Jun''26 (₹)'"
                 }
               }
             },
@@ -518,7 +525,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Non-additive closing balance \u00b7 Jun'26 IGST diff \u20b9 4,058.85 \u2014 to be verified'"
+                  "Value": "'Non-additive closing balance · Jun'26 IGST diff ₹ 4,058.85 — to be verified'"
                 }
               }
             },
@@ -625,14 +632,14 @@
             "top": {
               "expr": {
                 "Literal": {
-                  "Value": "4D"
+                  "Value": "2D"
                 }
               }
             },
             "bottom": {
               "expr": {
                 "Literal": {
-                  "Value": "2D"
+                  "Value": "0D"
                 }
               }
             },

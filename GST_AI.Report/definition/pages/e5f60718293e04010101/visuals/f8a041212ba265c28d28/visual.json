@@ -58,7 +58,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "GSTR-3B Gross ITC (\u20b9 17,87,954.12) vs raw GSTR-2B tax (\u20b9 17,55,526.69). Table IV.4a reclaimed \u20b9 27,798.11; FLYWING CARGO 2B RCM-tag \u20b9 1,604.68; Jun'26 IRR IGST pool diff \u20b9 4,058.85 \u2014 to be verified.",
+                    "value": "GSTR-3B Gross ITC (\u20b9 1,787,954.12) vs raw GSTR-2B tax (\u20b9 1,755,526.69). Table IV.4a reclaimed \u20b9 27,798.11; FLYWING CARGO 2B RCM-tag \u20b9 1,604.68; Jun'26 IRR IGST pool diff \u20b9 4,058.85 \u2014 to be verified.",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "8.2px",

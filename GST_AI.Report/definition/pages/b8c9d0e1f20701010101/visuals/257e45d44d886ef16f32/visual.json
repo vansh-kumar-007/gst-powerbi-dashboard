@@ -428,7 +428,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Overall: Paid via ITC \u20b9 16,99,085 (99.63%) \u00b7 Paid in Cash \u20b9 6,234 (0.37%)'"
+                  "Value": "'Overall: Paid via ITC \u20b9 1,699,085 (99.63%) \u00b7 Paid in Cash \u20b9 6,234 (0.37%)'"
                 }
               }
             },

@@ -58,7 +58,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "4 multi-rate export invoices, 3 \"$ Rate Difference\" remarks and 1 \"Shipping Charges Difference\" remark between Books and Portal taxable value (\u20b9 2,36,41,171 vs \u20b9 2,35,49,065) \u2014 to be verified.",
+                    "value": "4 multi-rate export invoices, 3 \"$ Rate Difference\" remarks and 1 \"Shipping Charges Difference\" remark between Books and Portal taxable value (\u20b9 23,641,171 vs \u20b9 23,549,065) \u2014 to be verified.",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "8.2px",
